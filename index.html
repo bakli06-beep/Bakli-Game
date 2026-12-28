@@ -160,7 +160,7 @@ const SCENE='Akbou'; // nom de la scène actuelle
 // 5. LOI STRICTE DES TAILLES : tous les personnages et animaux sont à l’échelle les uns des autres, partout (dehors, dedans,
 //    dans les véhicules). Référence : le héros (environ 210 px debout). Un passager a la tête aussi grande qu’un piéton.
 let g=document.getElementById('c').getContext('2d');const I={},K={};
-for(const n of 'far start module end lamp foreground idle walk_sheet run_sheet walk_sheet_blink run_sheet_blink idle_sheet rest_sheet idle_sheet_tired walk_sheet_tired run_sheet_tired idle_sheet_blink crouchwalk_sheet crouchwalk_sheet_blink jump1 jump2 jump3 crouch land ladder climb_sheet house_closed house_open house_in fire smoke idle_body idle_head bidon_bleu bidon_jaune plaque far_night gare j9 chauffeur chien taverne taverne_ferme taverne_in'.split(' ')){I[n]=new Image();I[n].src=n+'.png'}
+for(const n of 'far start module end lamp foreground idle walk_sheet run_sheet walk_sheet_blink run_sheet_blink idle_sheet rest_sheet idle_sheet_tired walk_sheet_tired run_sheet_tired idle_sheet_blink crouchwalk_sheet crouchwalk_sheet_blink jump1 jump2 jump3 crouch land ladder climb_sheet house_closed house_open house_in fire smoke idle_body idle_head bidon_jaune plaque far_night gare j9 chauffeur chien taverne taverne_ferme taverne_in'.split(' ')){I[n]=new Image();I[n].src=n+'.png'}
 // ───── Régions du monde : Akbou (départ) et Riquet (on y va en J9) ─────
 let region='akbou';
 const enRiquet=()=>region==='riquet',RW=1280*3,BUSR=30; // largeur de Riquet, position du J9
@@ -172,7 +172,7 @@ function voyager(vers){
 // Riquet : la scène est répétée en miroir une fois sur deux pour éviter les coutures.
 function dessineRiquet(){
  const C=I.riquet;if(C.complete&&C.width)for(let j=0;j<3;j++){g.save();g.translate(j*1280-cam,0);if(j%2){g.translate(1280,0);g.scale(-1,1)}g.drawImage(C,0,0,1280,720);g.restore()}
- if(I.j9.complete){g.fillStyle='rgba(15,12,18,.4)';g.beginPath();g.ellipse(BUSR+J9.w/2-cam,577,J9.w*.5,11,0,0,7);g.fill();decor('j9',BUSR-cam,585-J9.h,J9.w,J9.h)}}
+ }
 const M={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',ShiftLeft:'run',ShiftRight:'run',Space:'jump',KeyR:'super'};
 const L=15357;
 // Gare routière d'Akbou, prolongement après l'ancien décor. FIN = nouvelle extrémité du niveau.
