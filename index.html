@@ -161,6 +161,18 @@ const SCENE='Akbou'; // nom de la scène actuelle
 //    dans les véhicules). Référence : le héros (environ 210 px debout). Un passager a la tête aussi grande qu’un piéton.
 let g=document.getElementById('c').getContext('2d');const I={},K={};
 for(const n of 'far start module end lamp foreground idle walk_sheet run_sheet walk_sheet_blink run_sheet_blink idle_sheet rest_sheet idle_sheet_tired walk_sheet_tired run_sheet_tired idle_sheet_blink crouchwalk_sheet crouchwalk_sheet_blink jump1 jump2 jump3 crouch land ladder climb_sheet house_closed house_open house_in fire smoke idle_body idle_head bidon_bleu bidon_jaune plaque far_night gare j9 chauffeur chien taverne taverne_ferme taverne_in'.split(' ')){I[n]=new Image();I[n].src=n+'.png'}
+// ───── Régions du monde : Akbou (départ) et Riquet (on y va en J9) ─────
+let region='akbou';
+const enRiquet=()=>region==='riquet',RW=1280*3,BUSR=30; // largeur de Riquet, position du J9
+I.riquet=new Image();I.riquet.src='riquet.jpg';
+function voyager(vers){
+ region=vers;inside=false;climbing=false;doorOpen=false;entree=0;tap=false;vx=vy=off=0;y=590;face=1;
+ x=vers==='riquet'?720:J9C;cam=Math.max(0,x-640);if(vers==='akbou')cam=Math.min(FIN-1280,cam);
+ message('Arrivée à '+(vers==='riquet'?'Riquet':SCENE))}
+// Riquet : la scène est répétée en miroir une fois sur deux pour éviter les coutures.
+function dessineRiquet(){
+ const C=I.riquet;if(C.complete&&C.width)for(let j=0;j<3;j++){g.save();g.translate(j*1280-cam,0);if(j%2){g.translate(1280,0);g.scale(-1,1)}g.drawImage(C,0,0,1280,720);g.restore()}
+ if(I.j9.complete){g.fillStyle='rgba(15,12,18,.4)';g.beginPath();g.ellipse(BUSR+J9.w/2-cam,577,J9.w*.5,11,0,0,7);g.fill();decor('j9',BUSR-cam,585-J9.h,J9.w,J9.h)}}
 const M={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',ShiftLeft:'run',ShiftRight:'run',Space:'jump',KeyR:'super'};
 const L=15357;
 // Gare routière d'Akbou, prolongement après l'ancien décor. FIN = nouvelle extrémité du niveau.
@@ -178,7 +190,7 @@ const enTaverne=()=>inside&&lieu==='taverne',largeur=()=>lieu==='taverne'?TW:IW;
 const DOOR=559,LADDER=1400,IW=1919;
 let inside=false,upWas=false,doorOpen=false,tap=false,entree=0;
 // Règle des portes (tout le jeu) : fermée tant que le joueur ne l'ouvre pas avec Interagir.
-const nearDoor=()=>y>=590&&!climbing&&(inside?(lieu==='taverne'?Math.abs(x-TSORTIE)<90:x<330):Math.abs(x-DOOR)<70||Math.abs(x-TDOOR)<75);
+const nearDoor=()=>!enRiquet()&&y>=590&&!climbing&&(inside?(lieu==='taverne'?Math.abs(x-TSORTIE)<90:x<330):Math.abs(x-DOOR)<70||Math.abs(x-TDOOR)<75);
 const doorBox=()=>inside?[88*IW/1476-cam,92+112*1.3,117*IW/1476,273*1.3]:[100-cam+330*1.15,53+235*1.15,161,241.5];
 let climbing=false,ct=0,x=420,y=590,vx=0,vy=0,face=1,land=0,cam=0,off=0,t=0,last,held=false,stamina=100,health=100,tired=false,rest=0,phase=0,souffle=0,pose=0,br=0;
 onkeydown=e=>{if(M[e.code]){K[M[e.code]]=true;e.preventDefault()}};
@@ -198,10 +210,10 @@ function bouton(id,appui,relache){const b=$(id);let doigt=null;
  b.onpointerdown=e=>{e.preventDefault();doigt=e.pointerId;try{b.setPointerCapture(doigt)}catch(_){};b.classList.add('press');appui()};
  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(e.pointerId!==doigt)return;doigt=null;b.classList.remove('press');relache&&relache()};
  b.onclick=e=>{if(e.detail===0){appui();relache&&setTimeout(relache,120)}b.blur()}}
-const echelleProche=()=>!inside&&!climbing&&y>=590&&Math.abs(x-LADDER)<60;
+const echelleProche=()=>!enRiquet()&&!inside&&!climbing&&y>=590&&Math.abs(x-LADDER)<60;
 // ───── Minibus J9 ─────
 const gareFermee=()=>heureJeu>=18||heureJeu<6; // la nuit : ni bus, ni chauffeur, ni passager
-const devantBus=()=>!gareFermee()&&!inside&&!climbing&&y>=590&&Math.abs(x-J9C)<J9.w/2+40;
+const devantBus=()=>enRiquet()?y>=590&&x<BUSR+J9.w+40:!gareFermee()&&!inside&&!climbing&&y>=590&&Math.abs(x-J9C)<J9.w/2+40;
 // Chien endormi près des sièges : il respire doucement (échelle : loi 5).
 function dessineChien(){
  const C=I.chien,px=stX(295)-cam;if(!C.complete||px<-150||px>1430)return;
@@ -309,7 +321,7 @@ function avancer(){
 $('voile').addEventListener('click',()=>{if(dial)avancer()});
 // ───── Chauffeur du J9 : il fait les cent pas devant le bus et crie les destinations ─────
 const TARIFS=[['Riquet',200],['Tazmalt',400],['Ouzellaguen',500]];
-let argent=0; // dinars du joueur au début de la partie
+let argent=5000; // dinars du joueur au début de la partie
 const CRIS=['Aya arkev arkev adirooh','Aya Rekva batel asobo s lekhlas','Aya Riquet Tazmalt Ouzellaguen'];
 // x : position, sens : 1 vers la droite, cri : temps de cri restant, n : phrase criée, pas : distance parcourue
 const CH={x:J9C,sens:1,cri:2.8,n:0,pas:0,humeur:null};
@@ -343,10 +355,12 @@ function bulleCri(){
  g.beginPath();g.ellipse(cx,cy,rx*.95,ry*.95,0,0,7);g.fill();
  lignes.forEach((l,j)=>dessinePolice(l,cx,cy+(j-(lignes.length-1)/2)*34,cap));g.restore()}
 function parlerBus(){
+ // Depuis Riquet, le retour est gratuit : le joueur ne peut pas rester bloqué.
+ if(enRiquet())return ouvrirDialogue(['Akbou ?'],[{texte:'Oui',action:()=>{panneau('bus');voyager('akbou')}},{texte:'Non',action:()=>panneau('bus')}]);
  const adieu={texte:'Ar thufath (Au revoir)',action:()=>panneau('bus')};
  const dit=(texte,choix,humeur=null)=>{CH.humeur=humeur;ouvrirDialogue([texte],[...choix,adieu])};
  const prix=([nom,da])=>dit(nom+' : '+da+' DA.',[
-  {texte:'Oui',action:()=>{if(argent<da)return dit('Aya qowed !',[],'refus');argent-=da;dit('Aya arkev !',[])}},
+  {texte:'Oui',action:()=>{if(argent<da)return dit('Aya qowed !',[],'refus');argent-=da;if(nom==='Riquet'){panneau('bus');voyager('riquet');return}dit('Aya arkev !',[])}},
   {texte:'Non',action:()=>dit('Trebib ara felli.',[],'hausse')}]);
  dit('Azul, anda tedudh ?',TARIFS.map(t=>({texte:t[0],action:()=>prix(t)})))}
 function interagir(){if(ouvert)return;if(devantBus())panneau('bus');else if(nearDoor())tap=true;else if(echelleProche()){K.up=true;setTimeout(()=>K.up=false,150)}else message('Rien à proximité')}
@@ -386,6 +400,8 @@ function dessineInventaire(){
    h+=btn('case'+(o&&o===choisi?' on':''),o?o.nom:'Case vide',zone([452,640,824,1002,1185,1364][i%6],[250,400,547][i/6|0],160,132),
     o?`<img src="${o.image}" alt=""><b>${o.nombre}</b>`:'',`data-case="${page*6+i}"`)}
   h+=btn('haut','Page précédente',zone(1540,240,56,56))+btn('bas','Page suivante',zone(1540,612,56,58));
+ }else if(onglet==='carte'&&enRiquet()){
+  h+=`<div class="page"><h2>Carte – Riquet</h2><div class="plan"><span style="left:8%">🚌</span><span style="left:${3+94*x/RW}%;bottom:4cqw">📍 Charbob</span></div></div>`;
  }else if(onglet==='carte'){const pos=v=>(3+94*v/FIN)+'%',ici=inside?(lieu==='taverne'?TDOOR:DOOR):x;
   h+=`<div class="page"><h2>Carte – ${SCENE}</h2><div class="plan"><span style="left:${pos(DOOR)}">🏠</span><span style="left:${pos(LADDER+350)}">🪜</span><span style="left:${pos(TDOOR)}">🍺</span><span style="left:${pos(ST.x+ST.w/2)}">🚌</span><span style="left:${pos(ici)};bottom:4cqw">📍 ${inside?(lieu==='taverne'?'Dans la taverne':'Dans la maison'):'Charbob'}</span></div></div>`;
  }else if(onglet==='quetes')h+='<div class="page"><h2>Quêtes</h2><p>Aucune quête pour le moment.</p></div>';
@@ -414,9 +430,9 @@ const CLE='kabybot.sauvegarde.';
 let transp=0;try{transp=Math.max(0,Math.min(100,+localStorage.getItem('kabybot.transp')||0))}catch(_){}
 function reglerTransp(v){transp=Math.max(0,Math.min(100,v));$('hud').style.setProperty('--op',1-transp/100);try{localStorage.setItem('kabybot.transp',transp)}catch(_){}}
 reglerTransp(transp);
-const instantane=()=>({x,y,vx,vy,face,cam,off,climbing,ct,inside,lieu,health,stamina,tired,pose,br,heureJeu,pluie,neige,argent,inventaire:inventaire.map(o=>({...o}))});
+const instantane=()=>({region,x,y,vx,vy,face,cam,off,climbing,ct,inside,lieu,health,stamina,tired,pose,br,heureJeu,pluie,neige,argent,inventaire:inventaire.map(o=>({...o}))});
 function appliquer(e){
- ({x,y,vx,vy,face,cam,off,climbing,ct,inside,health,stamina,tired,pose,br,heureJeu}=e);lieu=e.lieu||'maison';pluie=!!e.pluie;pk=pluie?1:0;neige=!!e.neige;nf=neige?1:0;nc=0;argent=e.argent??0;
+ ({x,y,vx,vy,face,cam,off,climbing,ct,inside,health,stamina,tired,pose,br,heureJeu}=e);lieu=e.lieu||'maison';region=e.region||'akbou';pluie=!!e.pluie;pk=pluie?1:0;neige=!!e.neige;nf=neige?1:0;nc=0;argent=e.argent??0;
  inventaire.splice(0,inventaire.length,...e.inventaire.filter(o=>!o.nom.includes('(exemple)')).map(o=>({...o})));
  choisi=null;page=0;doorOpen=false;entree=0;tap=false;upWas=false;held=false;land=0;rest=0;phase=0;souffle=0;geste=null}
 let DEPART; // état du début de partie, mémorisé avant la première image
@@ -547,7 +563,7 @@ function obscurite(){const h=heureJeu,c=v=>Math.max(0,Math.min(1,v));
 const toward=(a,b,s)=>a<b?Math.min(a+s,b):Math.max(a-s,b);
 // Murs de chaque lieu, en [début, fin] : ajouter une ligne pour tout nouveau mur ; le joueur s'arrête à sa limite.
 const MURS={dehors:[[-100,0],[FIN,FIN+100]],maison:[[0,108],[1824,IW]],taverne:[[0,70],[2410,TW]]},DEMI=52; // DEMI : demi-largeur du corps
-const murs=()=>MURS[inside?lieu:'dehors'];
+const murs=()=>enRiquet()?[[-200,0],[RW,RW+200]]:MURS[inside?lieu:'dehors'];
 const contreMur=sens=>sens!==0&&murs().some(([a,b])=>x+sens*2+DEMI>a&&x+sens*2-DEMI<b);
 // Petites animations au repos, tirées au hasard : regarder en haut, en bas, ou derrière soi.
 let geste=null,gt=0,attente=3,dernier=0;
@@ -568,7 +584,7 @@ function halo(c,px,py,r,rgb,o,aplat=1){if(px<-r||px>1280+r)return;c.save();c.tra
 // Liste des lumières visibles. t : lampadaire, lanterne, fenêtre, porte ou feu ; y en coordonnées écran.
 function lumieres(now){
  const u=now/1000,v=1+.03*Math.sin(u*9)+.02*Math.sin(u*23),l=[];
- const add=(t,px,py,r,o=1)=>{if(px>-r&&px<1280+r)l.push({t,x:px,y:py,r:r*v,o})};
+ const add=(t,px,py,r,o=1)=>{if(!enRiquet()&&px>-r&&px<1280+r)l.push({t,x:px,y:py,r:r*v,o})};
  if(enTaverne()){const k=1.15;
   for(const [a,b] of [[72,390],[700,300],[1035,270],[1640,300],[1465,487],[1806,487]])add('lanterne',a*k-cam,b*k-98,b>450?200:340);
   add('feu',1958*k-cam,510*k-98,330*(1+2*(v-1)))}
@@ -791,7 +807,7 @@ function step(d){
   else{lieu=Math.abs(x-TDOOR)<75?'taverne':'maison';doorOpen=lieu==='maison';entree=.35}
   return}
  // Objets grimpables : position x et hauteur maximale. Ajouter une ligne par objet.
- const C=(inside?[]:[{x:LADDER,top:340}]).find(o=>Math.abs(x-o.x)<60);
+ const C=(inside||enRiquet()?[]:[{x:LADDER,top:340}]).find(o=>Math.abs(x-o.x)<60);
  if(!climbing&&K.up&&y>=590&&C){climbing=true;x=C.x;vx=0;vy=0;ct=0}
  if(climbing){
   const old=y;y=Math.max(C.top,Math.min(590,y+(!!K.down-!!K.up)*90*d));
@@ -820,7 +836,7 @@ function step(d){
  if(dir)face=dir;
  land-=d;t+=d;
  if(Math.abs(vx)>10)off=toward(off,Math.sign(vx)*140,250*d);
- const goal=Math.max(0,Math.min(inside?largeur()-1280:FIN-1280,x+off-640));cam+=(goal-cam)*(Math.abs(vx)>420?1:Math.min(1,6*d)); // la caméra suit sans retard en super course
+ const goal=Math.max(0,Math.min(inside?largeur()-1280:(enRiquet()?RW:FIN)-1280,x+off-640));cam+=(goal-cam)*(Math.abs(vx)>420?1:Math.min(1,6*d)); // la caméra suit sans retard en super course
 }
 function frame(){
  if(y<590)return vy<-450?'jump1':vy<150?'jump2':'jump3';
@@ -850,6 +866,7 @@ function loop(now){
     const gx=958*k-cam,gy=92+315*k,q=g.createRadialGradient(gx,gy,6,gx,gy,150);
     q.addColorStop(0,`rgba(255,150,40,${.22+.07*Math.sin(u*13)+.04*Math.sin(u*31)})`);q.addColorStop(1,'rgba(255,120,20,0)');
     g.save();g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(gx-150,gy-150,300,300);g.restore()}}
+ else if(enRiquet())dessineRiquet();
  else{
  if(!nk&&I.far.complete)g.drawImage(I.far,-cam*340/(FIN-1280),0);
  put('start',0);
@@ -891,17 +908,17 @@ function loop(now){
  else if(s.complete&&s.width){g.save();g.translate(x-cam,y);g.scale(face,1);
   g.drawImage(s,i%cols*300,(i/cols|0)*250,300,250,-w/2,.5-ht,w,ht);g.restore()}
  };
- const premierPlan=()=>{if(!inside&&I.foreground.complete){decor('foreground',0,0,368,724,-cam,0,368,724);decor('foreground',1833,0,339,724,L-339-cam,0,339,724);decor('foreground',1833,0,339,724,FIN-339-cam,0,339,724);
+ const premierPlan=()=>{if(!inside&&!enRiquet()&&I.foreground.complete){decor('foreground',0,0,368,724,-cam,0,368,724);decor('foreground',1833,0,339,724,L-339-cam,0,339,724);decor('foreground',1833,0,339,724,FIN-339-cam,0,339,724);
   g.save();g.translate(L-cam,0);g.scale(-1,1);decor('foreground',2022,0,150,724,-150,0,150,724);g.restore()}};
  if(!nk){perso();premierPlan()}
  else{
   const l=lumieres(now),main=g;
   carteLumiere(l);eclaire(g);ombreNuit(eclairage(l));ambiance(l,now);personnageNuit(l,perso); // lumières derrière le héros
-  if(!inside&&(cam<368||cam>L-339-1280)){fg.clearRect(0,0,1280,720);g=fg;premierPlan();g=main;eclaire(fg);g.drawImage(FG,0,0)} // arbres des deux extrémités
+  if(!inside&&!enRiquet()&&(cam<368||cam>L-339-1280)){fg.clearRect(0,0,1280,720);g=fg;premierPlan();g=main;eclaire(fg);g.drawImage(FG,0,0)} // arbres des deux extrémités
  }
  pk=toward(pk,pluie?1:0,ecoule/1.2);
  nf=toward(nf,neige?1:0,ecoule/1.2);nc=toward(nc,neige&&nk>=.5?1:0,ecoule/3);if(neige)prepareNeige();
- if(!inside){dessinePluie(now);dessineNeige(now);bulleCri()}
+ if(!inside){dessinePluie(now);dessineNeige(now);if(!enRiquet())bulleCri()}
  requestAnimationFrame(loop);
 }
 DEPART=instantane();
