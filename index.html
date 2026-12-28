@@ -89,7 +89,7 @@ body{overflow:hidden;background:#000;height:100vh;height:100dvh}
 #hud.fige *{animation-play-state:paused}#hud.fige #voile,#hud.fige #menu{animation-play-state:running}
 @keyframes ouvre{from{transform:scale(.8);opacity:0}}@keyframes fondu{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#menu,#voile.pause{animation:none}}
-/* Bulle de dialogue officielle (hud/bulle.png) */
+/* Bulle de dialogue officielle (%E2%80%8Bhud/bulle.png) */
 #voile.dial{background:none;align-items:flex-end;padding-bottom:var(--h);box-sizing:border-box;cursor:pointer}
 #voile,#voile *{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #bulle:focus,#voile:focus{outline:0}
@@ -127,22 +127,22 @@ body{overflow:hidden;background:#000;height:100vh;height:100dvh}
 </style></head><body>
 <div id="game"><canvas id="c" width="1280" height="720" aria-label="Jeu Kaby-Bot"></canvas>
 <div id="hud">
-<div id="etat"><img src="hud/cadre_meteo.png" alt="Santé et endurance">
+<div id="etat"><img src="%E2%80%8Bhud/cadre_meteo.png" alt="Santé et endurance">
 <div id="meteo" role="button" tabindex="0"><svg viewBox="0 0 64 44" aria-hidden="true"></svg><b></b></div>
-<div class="jauge" id="vie" role="meter" aria-label="Santé"><img src="hud/remplissage_sante.png" alt=""></div>
+<div class="jauge" id="vie" role="meter" aria-label="Santé"><img src="%E2%80%8Bhud/remplissage_sante.png" alt=""></div>
 <div id="argent"></div>
-<div class="jauge" id="souffle" role="meter" aria-label="Endurance"><img src="hud/remplissage_endurance.png" alt=""></div></div>
-<button id="bInv" aria-label="Inventaire"><img src="hud/btn_inventaire.png" alt=""></button>
-<button id="bCarte" aria-label="Carte"><img src="hud/btn_carte.png" alt=""></button>
-<div id="horloge"><img src="hud/horloge.png" alt=""><span id="heure">--:--</span></div>
-<button id="bPause" aria-label="Pause"><img src="hud/btn_pause.png" alt=""></button>
-<div id="joy" aria-label="Joystick"><div id="base"><img src="hud/joystick_base.png" alt=""><img id="knob" src="hud/joystick_poignee.png" alt=""></div></div>
-<button class="tactile" id="bSaut" aria-label="Sauter"><img src="hud/btn_sauter.png" alt=""></button>
-<button class="tactile" id="bCourir" aria-label="Courir"><img src="hud/btn_courir.png" alt=""></button>
-<button id="bSuper" aria-label="Super course ×10 (test), touche R"><img src="hud/btn_courir.png" alt=""><b>×10</b></button>
-<button class="tactile off" id="bInter" aria-label="Interagir"><img src="hud/btn_interagir.png" alt=""></button>
-<button class="tactile off" id="bAtt" aria-label="Attaquer"><img src="hud/btn_attaquer.png" alt=""></button>
-<button class="tactile off" id="bUse" aria-label="Utiliser"><img src="hud/btn_utiliser.png" alt=""></button>
+<div class="jauge" id="souffle" role="meter" aria-label="Endurance"><img src="%E2%80%8Bhud/remplissage_endurance.png" alt=""></div></div>
+<button id="bInv" aria-label="Inventaire"><img src="%E2%80%8Bhud/btn_inventaire.png" alt=""></button>
+<button id="bCarte" aria-label="Carte"><img src="%E2%80%8Bhud/btn_carte.png" alt=""></button>
+<div id="horloge"><img src="%E2%80%8Bhud/horloge.png" alt=""><span id="heure">--:--</span></div>
+<button id="bPause" aria-label="Pause"><img src="%E2%80%8Bhud/btn_pause.png" alt=""></button>
+<div id="joy" aria-label="Joystick"><div id="base"><img src="%E2%80%8Bhud/joystick_base.png" alt=""><img id="knob" src="%E2%80%8Bhud/joystick_poignee.png" alt=""></div></div>
+<button class="tactile" id="bSaut" aria-label="Sauter"><img src="%E2%80%8Bhud/btn_sauter.png" alt=""></button>
+<button class="tactile" id="bCourir" aria-label="Courir"><img src="%E2%80%8Bhud/btn_courir.png" alt=""></button>
+<button id="bSuper" aria-label="Super course ×10 (test), touche R"><img src="%E2%80%8Bhud/btn_courir.png" alt=""><b>×10</b></button>
+<button class="tactile off" id="bInter" aria-label="Interagir"><img src="%E2%80%8Bhud/btn_interagir.png" alt=""></button>
+<button class="tactile off" id="bAtt" aria-label="Attaquer"><img src="%E2%80%8Bhud/btn_attaquer.png" alt=""></button>
+<button class="tactile off" id="bUse" aria-label="Utiliser"><img src="%E2%80%8Bhud/btn_utiliser.png" alt=""></button>
 <div id="msg" hidden></div><div id="voile" hidden></div>
 </div>
 </div>
@@ -277,7 +277,7 @@ function paginer(texte,zone){
 // repliques : textes successifs ; choix : [{texte,action}] proposés sur la dernière bulle (facultatif).
 function ouvrirDialogue(repliques,choix=[]){
  $('voile').className='dial';$('hud').classList.add('dialogue');
- $('voile').innerHTML='<div id="bulle" role="dialog" aria-label="Dialogue"><img src="hud/bulle.png" alt=""><div id="texte" aria-live="polite"></div><span id="suite" hidden></span><div id="choix" hidden></div></div>';
+ $('voile').innerHTML='<div id="bulle" role="dialog" aria-label="Dialogue"><img src="%E2%80%8Bhud/bulle.png" alt=""><div id="texte" aria-live="polite"></div><span id="suite" hidden></span><div id="choix" hidden></div></div>';
  const d=dial={pages:repliques.flatMap(t=>paginer(t,$('texte'))),i:0,n:0,debut:0,bloque:0};
  for(const c of choix){const b=document.createElement('button');ecrirePolice(b,c.texte);
   b.onclick=e=>{e.stopPropagation();if(performance.now()>=d.bloque)c.action()};$('choix').append(b)}
@@ -370,12 +370,12 @@ addEventListener('pointerdown',e=>glisse=[e.clientX,e.clientY],true);
 addEventListener('pointerup',e=>{if(!glisse)return;const d=matchMedia('(orientation:portrait)').matches?glisse[0]-e.clientX:e.clientY-glisse[1];glisse=null;if(Math.abs(d)>30)defiler(d<0?1:-1)},true);
 function dessineInventaire(){
  const btn=(cls,nom,st,dedans='',etat='')=>`<button class="${cls}" aria-label="${nom}" style="${st}" ${etat}>${dedans}</button>`;
- let h='<div id="inv" role="dialog" aria-label="Inventaire"><img src="hud/inventaire.png" alt="">';
+ let h='<div id="inv" role="dialog" aria-label="Inventaire"><img src="%E2%80%8Bhud/inventaire.png" alt="">';
  h+=btn('x','Fermer',zone(1516,42,128,118));
  [['sac','Sac',449,235],['carte','Carte',687,219],['quetes','Quêtes',912,207]].forEach(([id,nom,px,w])=>
-  h+=btn('tab'+(onglet===id?' actif':''),nom,zone(px,124,w,100),onglet===id?`<img src="hud/onglet_${id}.png" alt="">`:'',`data-tab="${id}" aria-pressed="${onglet===id}"`));
- h+=`<div class="barre" style="top:75.8%"><img src="hud/remplissage_sante.png" alt="Santé" style="clip-path:inset(0 ${100-health}% 0 0 round 99px)"></div>`;
- h+=`<div class="barre" style="top:84%"><img src="hud/remplissage_endurance.png" alt="Endurance" style="clip-path:inset(0 ${100-stamina}% 0 0 round 99px)"></div>`;
+  h+=btn('tab'+(onglet===id?' actif':''),nom,zone(px,124,w,100),onglet===id?`<img src="%E2%80%8Bhud/onglet_${id}.png" alt="">`:'',`data-tab="${id}" aria-pressed="${onglet===id}"`));
+ h+=`<div class="barre" style="top:75.8%"><img src="%E2%80%8Bhud/remplissage_sante.png" alt="Santé" style="clip-path:inset(0 ${100-health}% 0 0 round 99px)"></div>`;
+ h+=`<div class="barre" style="top:84%"><img src="%E2%80%8Bhud/remplissage_endurance.png" alt="Endurance" style="clip-path:inset(0 ${100-stamina}% 0 0 round 99px)"></div>`;
  if(onglet==='sac'){
   for(let i=0;i<18;i++){const o=sac()[page*6+i];
    h+=btn('case'+(o&&o===choisi?' on':''),o?o.nom:'Case vide',zone([452,640,824,1002,1185,1364][i%6],[250,400,547][i/6|0],160,132),
@@ -417,7 +417,7 @@ function appliquer(e){
 let DEPART; // état du début de partie, mémorisé avant la première image
 const lire=n=>{try{const v=JSON.parse(localStorage.getItem(CLE+n));return v&&v.etat?v:null}catch(_){return null}};
 function dessinePause(){
- sous=false;$('voile').innerHTML='<div id="menu" role="dialog" aria-label="Menu pause"><img src="hud/menu_pause.png" alt=""><button data-a="reprendre" aria-label="Reprendre" style="left:17.64%;top:15.46%;width:63.69%;height:11.84%"></button><button data-a="nouvelle" aria-label="Nouvelle partie" style="left:17.64%;top:27.74%;width:63.69%;height:11.84%"></button><button data-a="charger" aria-label="Charger" style="left:17.64%;top:39.80%;width:63.69%;height:11.51%"></button><button data-a="sauver" aria-label="Sauvegarder" style="left:17.64%;top:51.54%;width:63.69%;height:11.07%"></button><button data-a="reglages" aria-label="Paramètres" style="left:17.64%;top:62.72%;width:63.69%;height:10.31%"></button><button data-a="propos" aria-label="À propos" style="left:17.64%;top:73.14%;width:63.69%;height:10.09%"></button><button data-a="don" aria-label="Don" style="left:17.64%;top:83.33%;width:63.69%;height:10.09%"></button><button data-a="x" aria-label="Fermer" style="border-radius:50%;left:86.71%;top:4.50%;width:13.29%;height:12.50%"></button></div>';
+ sous=false;$('voile').innerHTML='<div id="menu" role="dialog" aria-label="Menu pause"><img src="%E2%80%8Bhud/menu_pause.png" alt=""><button data-a="reprendre" aria-label="Reprendre" style="left:17.64%;top:15.46%;width:63.69%;height:11.84%"></button><button data-a="nouvelle" aria-label="Nouvelle partie" style="left:17.64%;top:27.74%;width:63.69%;height:11.84%"></button><button data-a="charger" aria-label="Charger" style="left:17.64%;top:39.80%;width:63.69%;height:11.51%"></button><button data-a="sauver" aria-label="Sauvegarder" style="left:17.64%;top:51.54%;width:63.69%;height:11.07%"></button><button data-a="reglages" aria-label="Paramètres" style="left:17.64%;top:62.72%;width:63.69%;height:10.31%"></button><button data-a="propos" aria-label="À propos" style="left:17.64%;top:73.14%;width:63.69%;height:10.09%"></button><button data-a="don" aria-label="Don" style="left:17.64%;top:83.33%;width:63.69%;height:10.09%"></button><button data-a="x" aria-label="Fermer" style="border-radius:50%;left:86.71%;top:4.50%;width:13.29%;height:12.50%"></button></div>';
  for(const b of $('menu').querySelectorAll('button'))b.onclick=()=>ACTIONS[b.dataset.a]();
  $('menu').querySelector('button').focus({preventScroll:true})}
 // Page secondaire : liste de [libellé, action, désactivé] suivie d'un bouton Retour.
