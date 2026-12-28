@@ -1,0 +1,775 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<title>Kaby-Bot – Niveau 1</title>
+<meta name="claude:search" content="Kaby-Bot, niveau 1 : petit jeu de plateforme 2D cartoon. Le joueur marche, court, saute et s’accroupit sur une promenade pavée devant une ville et des montagnes, avec une maison kabyle où l’on peut entrer. Commandes au clavier, joystick et boutons tactiles, cycle jour et nuit accéléré, menu pause avec sauvegarde et chargement, gare routière avec un minibus J9.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{--bg:#eef4fa;--fg:#14243a;--b:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1724;--fg:#e8f0fa;--b:#223349;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1724;--fg:#e8f0fa;--b:#223349;color-scheme:dark}
+body{margin:0;touch-action:none;overflow-x:hidden;background:var(--bg);color:var(--fg);font:14px system-ui,sans-serif;text-align:center}
+canvas{display:block;width:100%;max-width:1280px;margin:auto;aspect-ratio:16/9}
+#pad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;user-select:none;-webkit-user-select:none}
+button{font:700 18px system-ui;min-width:64px;min-height:56px;border:0;border-radius:12px;background:var(--b);color:var(--fg);touch-action:none}
+body{overflow:hidden;background:#000;height:100vh;height:100dvh}
+#game{position:fixed;left:50%;top:50%;width:min(100vw,177.78vh);width:min(100vw,177.78dvh);aspect-ratio:16/9;transform:translate(-50%,-50%);container-type:size}
+/* Téléphone tenu droit : le jeu pivote pour occuper l'écran en paysage */
+@media(orientation:portrait){#game{width:min(100vh,177.78vw);width:min(100dvh,177.78vw);transform:translate(-50%,-50%) rotate(90deg)}}
+#game canvas{width:100%;height:100%;max-width:none}
+#hud{position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ --g:max(1.2cqw,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--h:max(1.2cqw,env(safe-area-inset-bottom,0px))}
+#hud button{position:absolute;pointer-events:auto;border:0;background:none;padding:0;min-width:0;min-height:0;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hud img{display:block;width:100%;pointer-events:none;-webkit-user-drag:none}
+#hud button.press img{transform:scale(.9);filter:brightness(1.25)}
+#hud button.off img{filter:grayscale(.85) brightness(.65)}
+#etat{position:absolute;left:var(--g);top:1.2cqw;width:31cqw;aspect-ratio:778/280}
+#etat>img{position:absolute;inset:0;height:100%}
+#meteo{position:absolute;left:3.6%;top:11%;width:28.5%;height:78%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:radial-gradient(circle at 50% 30%,#7fd0ff,#2b7fd0);text-shadow:0 .15cqw .3cqw #000a}
+#meteo{pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+#meteo:active{transform:scale(.92)}
+#meteo.nuit{background:radial-gradient(circle at 50% 30%,#35447a,#10172f)}
+#meteo svg{width:74%;height:50%}#meteo b{font:700 1.7cqw system-ui,sans-serif;white-space:nowrap}
+.jauge{position:absolute}.jauge img{height:100%}
+#vie{left:42.9%;top:36.4%;width:54.1%;height:13.2%}#souffle{left:43.2%;top:62.1%;width:52.4%;height:13.6%}
+#souffle.vide{animation:clign .7s infinite alternate}@keyframes clign{to{filter:brightness(.55)}}
+#bInv{right:calc(var(--g) + 27.6cqw);top:1.2cqw;width:6.6cqw}#bCarte{right:calc(var(--g) + 20.6cqw);top:1.2cqw;width:6.6cqw}
+#horloge{position:absolute;right:calc(var(--g) + 7.2cqw);top:1.6cqw;width:12.8cqw}
+#heure{position:absolute;left:41%;right:5%;text-align:center;top:50%;transform:translateY(-50%);color:#fff;font:700 2.5cqw system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#bPause{right:var(--g);top:1.2cqw;width:6.6cqw}
+#joy{position:absolute;left:var(--g);bottom:var(--h);width:24cqw;height:22cqw;pointer-events:auto;touch-action:none}
+#base{position:absolute;left:2cqw;bottom:1cqw;width:17cqw;height:17cqw}
+#hud #knob{position:absolute;left:4.5cqw;top:4.5cqw;width:8cqw}
+#bSaut{right:var(--g);bottom:var(--h);width:11.5cqw}
+#bCourir{right:calc(var(--g) + 12.6cqw);bottom:var(--h);width:9.6cqw}
+#bInter{right:var(--g);bottom:calc(var(--h) + 14.6cqw);width:9.4cqw}
+#bAtt{right:calc(var(--g) + 11.4cqw);bottom:calc(var(--h) + 12.4cqw);width:8.4cqw}
+#bUse{right:calc(var(--g) + 23.2cqw);bottom:var(--h);width:8.4cqw}
+/* TEST : super course ×10 (à retirer avant la sortie) */
+#bSuper{right:calc(var(--g) + 23.2cqw);bottom:calc(var(--h) + 12cqw);width:8.4cqw}
+#hud #bSuper img{filter:hue-rotate(150deg) saturate(1.6)}
+#hud #bSuper.press img{filter:hue-rotate(150deg) brightness(1.3)}
+#bSuper b{position:absolute;right:-.4cqw;top:-.4cqw;background:#c8202a;border:.2cqw solid #fff;border-radius:2cqw;color:#fff;padding:.1cqw .8cqw;font:800 1.9cqw system-ui}
+.pc #joy,.pc .tactile{display:none}
+.pc #bInter:not(.off){display:block} /* sur PC, le bouton existant apparaît seulement quand on peut interagir */
+#voile{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,9,20,.6);pointer-events:auto}
+#voile[hidden],#msg[hidden]{display:none}
+#inv{position:relative;width:96cqw;aspect-ratio:1672/941;color:#fff;font:600 1.8cqw system-ui,sans-serif}
+#inv>img{position:absolute;inset:0;height:100%}
+#inv>*:not(img){position:absolute;box-sizing:border-box}
+#hud #inv button{position:absolute;margin:0;padding:0;background:none;border-radius:1cqw;color:#fff}
+#hud #inv button.on{box-shadow:0 0 0 .4cqw #fff,0 0 1.5cqw .4cqw #ffd23f}
+#hud #inv button:disabled{background:rgba(8,10,20,.5);cursor:default}
+#hud #inv button.confirme{box-shadow:0 0 0 .5cqw #fff;animation:clign .5s infinite alternate}
+#hud #inv .tab img{width:100%;height:100%}
+#hud #inv .case img{position:absolute;left:10%;top:8%;width:80%;height:84%;object-fit:contain}
+#inv .case b{position:absolute;right:8%;bottom:4%;font-size:1.7cqw;text-shadow:0 0 .4cqw #000}
+#inv .page{background:#232a3b;border-radius:1.2cqw;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2cqw;gap:1.5cqw;left:26%;top:25%;width:65.6%;height:49%}
+#inv .page h2{margin:0;font-size:3cqw}#inv .page p{margin:0}#inv .page .plan{align-self:stretch}
+#inv .detail{left:26.8%;top:78.8%;width:40.4%;height:13%;display:flex;align-items:center;gap:1.5cqw;text-align:left;overflow:hidden}
+#inv .detail img{height:96%;width:8cqw;object-fit:contain}#inv .detail b{display:block;font-size:2.4cqw}#inv .detail span{font-weight:400;font-size:1.6cqw;line-height:1.25;display:block}
+#inv .barre{left:9.7%;width:12.4%;height:4.2%}#inv .barre img{height:100%;width:100%}
+.boite{background:#20283a;border:.5cqw solid #f2a91e;border-radius:2cqw;padding:2.5cqw 3cqw;width:62cqw;color:#fff;font-size:2.4cqw}
+.boite h2{margin:0 0 2cqw;font-size:3.4cqw}
+.boite p{margin:0 0 2cqw}
+#hud .boite button{position:static;background:#f2a91e;color:#1c1206;border-radius:1.2cqw;padding:1.2cqw 4cqw;font:700 2.4cqw system-ui}
+.plan{position:relative;height:9cqw;margin:0 2cqw 2cqw;border-bottom:.5cqw solid #b9a88a}
+.plan span{position:absolute;bottom:.6cqw;transform:translateX(-50%);white-space:nowrap;font-size:1.9cqw}
+#msg{position:absolute;z-index:2;left:50%;top:16cqw;transform:translateX(-50%);background:#20283a;border:.3cqw solid #f2a91e;border-radius:2cqw;color:#fff;padding:.8cqw 2.5cqw;font-size:2.2cqw;white-space:nowrap}
+#voile.pause{background:rgba(6,9,20,.45);animation:fondu .2s}
+#menu{position:relative;height:98cqh;aspect-ratio:873/912;animation:ouvre .28s cubic-bezier(.2,1.4,.4,1)}
+#menu>img{height:100%}
+#hud #menu button{border-radius:2cqw;outline:0}
+#hud #menu button:hover,#hud #menu button:focus{backdrop-filter:brightness(1.18);box-shadow:0 0 0 .3cqw #fff,0 0 1.6cqw #ffd23f}
+#hud #menu button:active{backdrop-filter:brightness(.75);transform:scale(.97)}
+.boite{max-height:92cqh;overflow:auto;box-sizing:border-box}
+#hud .boite button{margin:.6cqw;min-height:44px;cursor:pointer}
+#hud .boite button:hover,#hud .boite button:focus{outline:.4cqw solid #fff}
+#hud .boite button:active{transform:scale(.95)}
+#hud .boite button:disabled{opacity:.45}
+#hud .boite .choix{display:block;width:100%;margin:1cqw 0}
+#hud.fige *{animation-play-state:paused}#hud.fige #voile,#hud.fige #menu{animation-play-state:running}
+@keyframes ouvre{from{transform:scale(.8);opacity:0}}@keyframes fondu{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#menu,#voile.pause{animation:none}}
+/* Bulle de dialogue officielle (hud/bulle.png) */
+#voile.dial{background:none;align-items:flex-end;padding-bottom:var(--h);box-sizing:border-box;cursor:pointer}
+#voile,#voile *{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#bulle:focus,#voile:focus{outline:0}
+#bulle{position:relative;width:80cqw;aspect-ratio:2195/442;animation:bulle .25s ease-out}
+#bulle>img{position:absolute;inset:0;height:100%}
+#texte{position:absolute;left:6%;right:8%;top:11%;bottom:13%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;text-align:center;color:#14243a;font:700 3.7cqw/1.3 system-ui,sans-serif}
+#texte i{font-style:normal;visibility:hidden}
+#suite{position:absolute;right:5.5%;bottom:14%;width:0;height:0;border:1cqw solid transparent;border-top:1.3cqw solid #3f7fe0;animation:suite .5s ease-in-out infinite alternate}
+#choix{position:absolute;left:6%;right:6%;top:11%;bottom:13%;display:flex;flex-direction:column;justify-content:center}
+#hud #choix button{position:static;pointer-events:auto;cursor:pointer;background:none;color:#14243a;border:0;outline:0;flex:1;max-height:6cqw;padding:0 3cqw;text-align:left;font:700 3.3cqw/1.2 system-ui}
+#choix button::before{content:'▪️ '}
+#hud #choix button:focus-visible,#hud #choix button:hover{text-decoration:underline}
+#bulle [hidden]{display:none}
+#hud #joy,#hud .tactile,#hud #bSuper{opacity:var(--op,1)}
+#argent,#solde{display:flex;align-items:center;justify-content:center;background:#fffdf5;border:.25cqw solid #c98a14;border-radius:3cqw;line-height:1.4em;word-spacing:.15em;white-space:nowrap}
+#argent{position:absolute;left:42%;top:74%;font-size:1.8cqw;padding:0 1.2cqw}
+#solde{font-size:1.5cqw}
+.mot{display:inline-block;white-space:nowrap}
+.mot .l{display:inline-block;position:relative;height:1.55em;vertical-align:top;font-style:normal;visibility:visible}
+.mot .l b{position:absolute;background-image:url(police.png);background-repeat:no-repeat}
+#texte{display:flex;justify-content:center;text-align:center;word-spacing:.15em;line-height:1.55em}
+#texte>span{display:block;width:100%}
+#choix button::before{content:none!important}
+#hud #choix button,#hud #choix.dense button{text-align:center;padding:0;line-height:1.55em;font-size:inherit;text-decoration:none}
+#hud #choix button:hover,#hud #choix button:focus-visible{transform:scale(1.07)}
+/* RÈGLE : à partir de 3 choix, deux colonnes (2 à gauche, 2 à droite) ; texte du jeu toujours en gras. */
+#choix.dense{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;column-gap:1cqw;align-content:center;left:5%!important;right:4%!important}
+#choix.dense[hidden]{display:none}
+#hud,#hud button,#texte,#msg,.boite,#inv .detail span,#meteo b,#heure{font-weight:800}
+#hud.dialogue #joy,#hud.dialogue .tactile,#hud.dialogue #bSuper{visibility:hidden}
+#hud #inv .page button{position:static;background:#f2a91e;color:#1c1206;border-radius:1cqw;padding:1cqw 2.5cqw;font:700 1.9cqw system-ui}
+#hud.fige #bulle,#hud.fige #bulle *{animation-play-state:running}
+@keyframes bulle{from{opacity:0;transform:translateY(3cqw) scale(.96)}}@keyframes suite{to{transform:translateY(.7cqw)}}
+@media(prefers-reduced-motion:reduce){#bulle,#suite{animation:none}}
+</style></head><body>
+<div id="game"><canvas id="c" width="1280" height="720" aria-label="Jeu Kaby-Bot"></canvas>
+<div id="hud">
+<div id="etat"><img src="hud/cadre_meteo.png" alt="Santé et endurance">
+<div id="meteo" role="button" tabindex="0"><svg viewBox="0 0 64 44" aria-hidden="true"></svg><b></b></div>
+<div class="jauge" id="vie" role="meter" aria-label="Santé"><img src="hud/remplissage_sante.png" alt=""></div>
+<div id="argent"></div>
+<div class="jauge" id="souffle" role="meter" aria-label="Endurance"><img src="hud/remplissage_endurance.png" alt=""></div></div>
+<button id="bInv" aria-label="Inventaire"><img src="hud/btn_inventaire.png" alt=""></button>
+<button id="bCarte" aria-label="Carte"><img src="hud/btn_carte.png" alt=""></button>
+<div id="horloge"><img src="hud/horloge.png" alt=""><span id="heure">--:--</span></div>
+<button id="bPause" aria-label="Pause"><img src="hud/btn_pause.png" alt=""></button>
+<div id="joy" aria-label="Joystick"><div id="base"><img src="hud/joystick_base.png" alt=""><img id="knob" src="hud/joystick_poignee.png" alt=""></div></div>
+<button class="tactile" id="bSaut" aria-label="Sauter"><img src="hud/btn_sauter.png" alt=""></button>
+<button class="tactile" id="bCourir" aria-label="Courir"><img src="hud/btn_courir.png" alt=""></button>
+<button id="bSuper" aria-label="Super course ×10 (test), touche R"><img src="hud/btn_courir.png" alt=""><b>×10</b></button>
+<button class="tactile off" id="bInter" aria-label="Interagir"><img src="hud/btn_interagir.png" alt=""></button>
+<button class="tactile off" id="bAtt" aria-label="Attaquer"><img src="hud/btn_attaquer.png" alt=""></button>
+<button class="tactile off" id="bUse" aria-label="Utiliser"><img src="hud/btn_utiliser.png" alt=""></button>
+<div id="msg" hidden></div><div id="voile" hidden></div>
+</div>
+</div>
+<script>
+// LOI DU JEU (voir LOI_DU_JEU.md) : ne jamais ajouter une chose qui existe déjà ; réutiliser l’existant.
+// LOI D’INTELLIGENCE : à chaque ajout ou changement, penser soi-même aux conséquences logiques, sans attendre qu’on les dicte.
+// 1. Horaires : un lieu fermé ne laisse entrer personne, et s’il ferme avec le joueur dedans, celui-ci se retrouve devant sa porte.
+// 2. Deux états d’un même objet (porte ouverte ou fermée) : même dessin, même style, même qualité d’image.
+// 3. Lumières et portes suivent l’heure du jeu.
+// 4. Après une porte, la caméra se place directement sur le héros.
+// 5. LOI STRICTE DES TAILLES : tous les personnages et animaux sont à l’échelle les uns des autres, partout (dehors, dedans,
+//    dans les véhicules). Référence : le héros (environ 210 px debout). Un passager a la tête aussi grande qu’un piéton.
+let g=document.getElementById('c').getContext('2d');const I={},K={};
+for(const n of 'far start module end lamp foreground idle walk_sheet run_sheet walk_sheet_blink run_sheet_blink idle_sheet rest_sheet idle_sheet_tired walk_sheet_tired run_sheet_tired idle_sheet_blink crouchwalk_sheet crouchwalk_sheet_blink jump1 jump2 jump3 crouch land ladder climb_sheet house_closed house_open house_in fire smoke idle_body idle_head bidon_bleu bidon_jaune plaque far_night gare j9 chauffeur chien taverne taverne_ferme taverne_in'.split(' ')){I[n]=new Image();I[n].src=n+'.png'}
+const M={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',ShiftLeft:'run',ShiftRight:'run',Space:'jump',KeyR:'super'};
+const L=15357;
+// Gare routière d'Akbou, prolongement après l'ancien décor. FIN = nouvelle extrémité du niveau.
+// gare.png et j9.png viennent de la même illustration (1774×887), affichée à l'échelle GK.
+const FIN=L+1520,GK=.72,ST={x:L-60,y:602-812*GK,w:1774*GK,h:887*GK};
+const stX=ix=>ST.x+ix*GK,stY=iy=>ST.y+iy*GK;
+// Minibus J9 : découpé de l’illustration de référence, avant vers la droite, sans chauffeur. Le héros passe devant (aucune collision).
+const J9={x:stX(1059)-741*GK*1.15/2,y:stY(797)-366*GK*1.15,w:741*GK*1.15,h:366*GK*1.15},J9C=J9.x+J9.w/2;
+// Taverne, juste avant la gare routière. Intérieur : image 2172×724 agrandie 1,15 fois.
+const TAV={x:L-90-594,y:55,w:614,h:541},TDOOR=TAV.x+355,TW=2498,TSORTIE=284;
+let lieu='maison'; // lieu visité quand inside est vrai
+const taverneOuverte=()=>obscurite()>=.5; // ouverte la nuit, fermée le jour
+const enTaverne=()=>inside&&lieu==='taverne',largeur=()=>lieu==='taverne'?TW:IW;
+// Maison kabyle : position de la porte ; inside = le joueur est à l'intérieur.
+const DOOR=559,LADDER=1400,IW=1919;
+let inside=false,upWas=false,doorOpen=false,tap=false,entree=0;
+// Règle des portes (tout le jeu) : fermée tant que le joueur ne l'ouvre pas avec Interagir.
+const nearDoor=()=>y>=590&&!climbing&&(inside?(lieu==='taverne'?Math.abs(x-TSORTIE)<90:x<330):Math.abs(x-DOOR)<70||Math.abs(x-TDOOR)<75);
+const doorBox=()=>inside?[88*IW/1476-cam,92+112*1.3,117*IW/1476,273*1.3]:[100-cam+330*1.15,53+235*1.15,161,241.5];
+let climbing=false,ct=0,x=420,y=590,vx=0,vy=0,face=1,land=0,cam=0,off=0,t=0,last,held=false,stamina=100,health=100,tired=false,rest=0,phase=0,souffle=0,pose=0,br=0;
+onkeydown=e=>{if(M[e.code]){K[M[e.code]]=true;e.preventDefault()}};
+onkeyup=e=>{K[M[e.code]]=false};
+onblur=()=>{for(const k in K)K[k]=false};
+// ───── HUD ─────
+const $=id=>document.getElementById(id);
+// PC (souris) : joystick et boutons d'action masqués ; ils reviennent dès qu'on touche l'écran.
+if(!matchMedia('(pointer:coarse)').matches)$('hud').classList.add('pc');
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')$('hud').classList.remove('pc')},true);
+addEventListener('contextmenu',e=>e.preventDefault());
+let ouvert=null,msgFin=0;
+const lacher=()=>{for(const k in K)K[k]=false;for(const b of document.querySelectorAll('.press'))b.classList.remove('press');$('knob').style.transform=''};
+const message=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(msgFin);msgFin=setTimeout(()=>$('msg').hidden=true,1600)};
+// Chaque bouton suit son propre doigt : courir + sauter + joystick en même temps.
+function bouton(id,appui,relache){const b=$(id);let doigt=null;
+ b.onpointerdown=e=>{e.preventDefault();doigt=e.pointerId;try{b.setPointerCapture(doigt)}catch(_){};b.classList.add('press');appui()};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(e.pointerId!==doigt)return;doigt=null;b.classList.remove('press');relache&&relache()};
+ b.onclick=e=>{if(e.detail===0){appui();relache&&setTimeout(relache,120)}b.blur()}}
+const echelleProche=()=>!inside&&!climbing&&y>=590&&Math.abs(x-LADDER)<60;
+// ───── Minibus J9 ─────
+const gareFermee=()=>heureJeu>=18||heureJeu<6; // la nuit : ni bus, ni chauffeur, ni passager
+const devantBus=()=>!gareFermee()&&!inside&&!climbing&&y>=590&&Math.abs(x-J9C)<J9.w/2+40;
+// Chien endormi près des sièges : il respire doucement (échelle : loi 5).
+function dessineChien(){
+ const C=I.chien,px=stX(295)-cam;if(!C.complete||px<-150||px>1430)return;
+ const u=performance.now()/1000,w=112,h=w*170/300,k=1+.025*Math.sin(u*2),sol=stY(725);
+ g.fillStyle='rgba(30,20,13,.35)';g.beginPath();g.ellipse(px,sol-2,w*.5,7,0,0,7);g.fill();
+ g.drawImage(C,px-w/2,sol-h*k,w,h*k);
+ g.save();g.font='700 15px system-ui';g.fillStyle='#fff';g.strokeStyle='#3a2416';g.lineWidth=3;
+ for(let j=0;j<2;j++){const p=(u/2.6+j/2)%1,zx=px-w*.35-14*p,zy=sol-h-6-34*p;g.globalAlpha=Math.min(1,p*5)*(1-p);g.strokeText('z',zx,zy);g.fillText('z',zx,zy)}
+ g.restore()}
+// Clignement des yeux : paupières posées sur le passager.
+function clignerBus(){
+ const k=J9.w/741,u=performance.now()/1000;
+ for(const [periode,decalage,peau,yeux] of [[4.2,0,'#b47c5e',[[352.8,96.4,4.5],[336.8,94,5.4]]]]){
+  if((u+decalage)%periode>.15)continue;
+  for(const [ex,ey,rx] of yeux){const px=J9.x-cam+ex*k,py=J9.y+ey*k;
+   g.fillStyle=peau;g.beginPath();g.ellipse(px,py,rx*k,4.8*k,0,0,7);g.fill();
+   g.strokeStyle='#2b1a18';g.lineWidth=2*k;g.beginPath();g.moveTo(px-rx*k,py+.6*k);g.quadraticCurveTo(px,py+3.2*k,px+rx*k,py+.6*k);g.stroke()}}}
+function dessineBus(){
+ if(gareFermee()||!I.j9.complete||J9.x-cam>1280||J9.x+J9.w-cam<-120)return;
+ g.fillStyle='rgba(15,12,18,.4)';g.beginPath();g.ellipse(J9C-cam,J9.y+J9.h-8,J9.w*.5,11,0,0,7);g.fill();
+ g.drawImage(I.j9,J9.x-cam,J9.y,J9.w,J9.h);
+ clignerBus();
+ // Fumée du pot d'échappement, à l'arrière (à gauche).
+ const S=I.smoke,u=performance.now();if(S.complete)for(let j=0;j<6;j++){const p=(u/2400+j/6)%1,r=16+46*p;g.save();g.globalAlpha=Math.min(1,p*6)*(1-p);g.drawImage(S,J9.x-cam+8-75*p-r/2,J9.y+J9.h*.82-28*p-r/2,r,r);g.restore()}}
+// ───── Dialogues : bulle officielle et effet machine à écrire ─────
+const VITESSE_TEXTE=40; // millisecondes par caractère (35 à 45)
+let dial=null,sonSaisie=true,audio=null;
+// ───── Police officielle des dialogues (police.png) : tout texte de dialogue passe par ici ─────
+// Majuscules et minuscules viennent de deux PNG, sans accents : les accents sont composés avec son apostrophe et sa virgule.
+const POLICE={"W":2048,"H":825,"cap":126,"g":{"A":[0,0,120,126,-125],"B":[124,0,97,126,-126],"C":[225,0,92,127,-126],"D":[321,0,103,125,-125],"E":[428,0,81,124,-124],"F":[513,0,80,126,-126],"G":[597,0,99,126,-125],"H":[700,0,95,126,-126],"I":[799,0,48,123,-124],"J":[851,0,87,127,-125],"K":[942,0,99,125,-125],"L":[1045,0,86,125,-125],"M":[1135,0,145,125,-125],"N":[1284,0,99,121,-121],"O":[1387,0,106,119,-118],"P":[1497,0,89,121,-122],"Q":[1590,0,108,125,-119],"R":[1702,0,97,121,-122],"S":[1803,0,85,120,-120],"T":[1892,0,90,119,-119],"U":[0,131,94,119,-118],"V":[98,131,100,117,-118],"W":[202,131,127,119,-119],"X":[333,131,100,121,-119],"Y":[437,131,96,121,-121],"Z":[537,131,92,122,-123],"0":[633,131,110,129,-132],"1":[747,131,63,128,-132],"2":[814,131,101,129,-132],"3":[919,131,99,132,-132],"4":[1022,131,107,126,-126],"5":[1133,131,99,132,-132],"6":[1236,131,102,130,-130],"7":[1342,131,92,131,-130],"8":[1438,131,102,132,-132],"9":[1544,131,97,132,-132],".":[1645,131,41,41,-41],",":[1690,131,42,59,-40],";":[1736,131,41,101,-81],":":[1781,131,41,94,-81],"!":[1826,131,41,115,-102],"?":[1871,131,76,115,-102],"¿":[1951,131,84,118,-100],"¡":[0,267,38,114,-100],"“":[42,267,74,56,-100],"”":[120,267,70,56,-101],"'":[194,267,32,52,-100],"‘":[230,267,31,51,-100],"(":[265,267,49,128,-103],")":[318,267,49,128,-103],"[":[371,267,48,120,-102],"]":[423,267,47,120,-102],"}":[474,267,61,122,-102],"@":[539,267,111,116,-108],"#":[654,267,92,105,-105],"$":[750,267,78,130,-117],"%":[832,267,102,105,-105],"&":[938,267,97,106,-105],"*":[1039,267,61,62,-104],"+":[1104,267,73,80,-89],"−":[1181,267,56,29,-64],"×":[1241,267,65,69,-86],"÷":[1310,267,73,85,-93],"=":[1387,267,61,54,-79],"≠":[1452,267,68,91,-97],"<":[1524,267,70,86,-94],">":[1598,267,70,86,-94],"≤":[1672,267,69,89,-96],"≥":[1745,267,69,88,-95],"€":[1818,267,98,112,-111],"£":[1920,267,87,111,-111],"¥":[0,401,95,113,-110],"™":[99,401,74,44,-97],"®":[177,401,78,78,-101],"©":[259,401,86,85,-102],"←":[349,401,90,84,-100],"→":[443,401,84,84,-100],"↑":[531,401,72,97,-110],"↓":[607,401,74,96,-109],"«":[685,401,73,70,-94],"»":[762,401,74,71,-95],"/":[840,401,76,105,-118],"\\":[920,401,74,105,-118],"-":[998,401,66,29,-70],"_":[1068,401,70,29,-47],"…":[1142,401,122,40,-65],"~":[1268,401,102,47,-81],"★":[1374,401,100,99,-100],"♥":[1478,401,94,87,-89],"✓":[1576,401,117,101,-105],"✕":[1697,401,91,93,-100],"a":[0,518,101,98,-98],"b":[105,518,92,139,-137],"c":[201,518,84,96,-96],"d":[289,518,95,136,-138],"e":[388,518,79,97,-100],"f":[471,518,80,146,-137],"g":[555,518,92,130,-95],"h":[651,518,85,131,-130],"i":[740,518,46,126,-125],"j":[790,518,80,164,-129],"k":[874,518,86,132,-133],"l":[964,518,56,132,-134],"m":[1024,518,128,99,-98],"n":[1156,518,90,96,-95],"o":[1250,518,90,96,-96],"p":[1344,518,91,133,-98],"q":[1439,518,88,137,-101],"r":[1531,518,70,93,-98],"s":[1605,518,72,100,-98],"t":[1681,518,71,116,-114],"u":[1756,518,91,96,-96],"v":[1851,518,83,94,-95],"w":[0,686,113,95,-95],"x":[117,686,81,96,-96],"y":[202,686,89,139,-97],"z":[295,686,81,96,-97]}},imgPolice=new Image();imgPolice.src='police.png';
+const ACCENTS={'\u0301':[35,'haut'],'\u0300':[-35,'haut'],'\u0302':[90,'haut'],'\u0308':[90,'haut'],'\u0327':[0,'bas']};
+function glyphe(ch){
+ if(ch==='’')ch="'";if(ch==='-'||ch==='–'||ch==='—')ch='-';
+ const [b,...marques]=ch.normalize('NFD'),m=POLICE.g[b]||POLICE.g[b.toUpperCase()];
+ return m?{m,marque:marques.find(q=>ACCENTS[q])}:null}
+const chasse=ch=>{if(ch===' ')return .42;const q=glyphe(ch);return q?q.m[2]/POLICE.cap+.04:.7};
+const largeurTexte=t=>[...t].reduce((n,ch)=>n+chasse(ch),0); // en hauteurs de majuscule
+// Morceaux d'un caractère : [glyphe, x, y, largeur, hauteur, angle], en hauteurs de majuscule, ligne de base à y=0.
+function morceaux({m,marque}){
+ const c=POLICE.cap,l=[[m,0,m[4]/c,m[2]/c,m[3]/c,0]];
+ if(marque){const [angle,ou]=ACCENTS[marque],a=POLICE.g[ou==='bas'?',':"'"],k=.55/c;
+  l.push([a,(m[2]/c-a[2]*k)/2,ou==='bas'?-.08:m[4]/c-a[3]*k*.75,a[2]*k,a[3]*k,angle])}
+ return l}
+// Écrit un texte dans un élément ; renvoie un nœud par caractère (null pour les espaces).
+function ecrirePolice(el,texte){
+ el.textContent='';el.setAttribute('aria-label',texte);const noeuds=[];
+ texte.split(' ').forEach((mot,j)=>{
+  if(j){el.append(' ');noeuds.push(null)}
+  const bloc=document.createElement('span');bloc.className='mot';bloc.setAttribute('aria-hidden','true');
+  for(const ch of mot){const i=document.createElement('i'),q=glyphe(ch);i.className='l';i.style.width=chasse(ch)+'em';
+   if(q)for(const [m,px,py,w,h,angle] of morceaux(q)){const b=document.createElement('b'),k=w/m[2];
+    b.style.cssText=`left:${px}em;top:${1.12+py}em;width:${w}em;height:${h}em;background-position:${-m[0]*k}em ${-m[1]*k}em;background-size:${POLICE.W*k}em ${POLICE.H*k}em;transform:rotate(${angle}deg)`;i.append(b)}
+   else i.textContent=ch;
+   bloc.append(i);noeuds.push(i)}
+  el.append(bloc)});
+ return noeuds}
+// Même chose sur le canvas (bulle des cris), centré en (cx, cy) ; cap : hauteur d'une majuscule en pixels.
+function dessinePolice(t,cx,cy,cap){
+ let px=cx-largeurTexte(t)*cap/2;const base=cy+cap/2;
+ for(const ch of t){const q=ch!==' '&&glyphe(ch);
+  if(q)for(const [m,dx,dy,w,h,angle] of morceaux(q)){g.save();g.translate(px+(dx+w/2)*cap,base+(dy+h/2)*cap);g.rotate(angle*Math.PI/180);g.drawImage(imgPolice,m[0],m[1],m[2],m[3],-w*cap/2,-h*cap/2,w*cap,h*cap);g.restore()}
+  px+=chasse(ch)*cap}}
+try{sonSaisie=localStorage.getItem('kabybot.son')!=='0'}catch(_){}
+function tic(){
+ if(!sonSaisie)return;
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
+  const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='sine';o.frequency.value=480+Math.random()*60;
+  v.gain.setValueAtTime(.025,t);v.gain.exponentialRampToValueAtTime(.001,t+.03);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+.035)}catch(_){}}
+// Taille selon la longueur ; un texte trop long passe en plusieurs bulles plutôt que de rétrécir encore.
+const tailleTexte=t=>t.length<=28?3.5:t.length<=70?3:2.6;
+function paginer(texte,zone){
+ const pages=[];let page='';const ligne=document.createElement('span');zone.textContent='';zone.append(ligne);
+ zone.style.fontSize=tailleTexte(texte)+'cqw';
+ for(const mot of texte.split(' ')){const essai=page?page+' '+mot:mot;ecrirePolice(ligne,essai);
+  if(page&&ligne.offsetHeight>zone.clientHeight+1){pages.push({t:page,taille:zone.style.fontSize});page=mot}else page=essai}
+ pages.push({t:page,taille:zone.style.fontSize});return pages}
+// repliques : textes successifs ; choix : [{texte,action}] proposés sur la dernière bulle (facultatif).
+function ouvrirDialogue(repliques,choix=[]){
+ $('voile').className='dial';$('hud').classList.add('dialogue');
+ $('voile').innerHTML='<div id="bulle" role="dialog" aria-label="Dialogue"><img src="hud/bulle.png" alt=""><div id="texte" aria-live="polite"></div><span id="suite" hidden></span><div id="choix" hidden></div></div>';
+ const d=dial={pages:repliques.flatMap(t=>paginer(t,$('texte'))),i:0,n:0,debut:0,bloque:0};
+ for(const c of choix){const b=document.createElement('button');ecrirePolice(b,c.texte);
+  b.onclick=e=>{e.stopPropagation();if(performance.now()>=d.bloque)c.action()};$('choix').append(b)}
+ $('choix').classList.toggle('dense',choix.length>2);
+ // Même taille pour tous les choix, réduite juste assez pour que le plus long tienne sur une ligne.
+ $('choix').style.fontSize=Math.min(2.4,(choix.length>2?32:62)/Math.max(1,...choix.map(c=>largeurTexte(c.texte))))+'cqw';
+ ecrire(d,0);requestAnimationFrame(function pas(){if(dial!==d)return;
+  const n=Math.min(d.pages[d.i].t.length,Math.floor((performance.now()-d.debut)/VITESSE_TEXTE));
+  if(n>d.n){if(n%3===0&&d.pages[d.i].t[n-1]!==' ')tic();afficher(d,n)}
+  requestAnimationFrame(pas)})}
+function ecrire(d,i){d.i=i;d.debut=performance.now();d.bloque=d.debut+180;$('suite').hidden=true;$('choix').hidden=true;$('texte').hidden=false;
+ const ligne=document.createElement('span');d.noeuds=ecrirePolice(ligne,d.pages[i].t);$('texte').style.fontSize=d.pages[i].taille;$('texte').replaceChildren(ligne);afficher(d,0)}
+function afficher(d,n){
+ d.n=n;d.noeuds.forEach((e,j)=>{if(e)e.style.visibility=j<n?'visible':'hidden'});
+ if(n>=d.pages[d.i].t.length)$('suite').hidden=false}
+function avancer(){
+ const d=dial;if(!d||performance.now()<d.bloque)return;
+ if(d.n<d.pages[d.i].t.length){d.debut=-1e9;d.bloque=performance.now()+250;afficher(d,d.pages[d.i].t.length)}
+ else if(d.i<d.pages.length-1)ecrire(d,d.i+1);
+ else if(!$('choix').childElementCount)panneau('bus');
+ else if($('choix').hidden){$('texte').hidden=true;$('suite').hidden=true;$('choix').hidden=false;d.bloque=performance.now()+250}}
+$('voile').addEventListener('click',()=>{if(dial)avancer()});
+// ───── Chauffeur du J9 : il fait les cent pas devant le bus et crie les destinations ─────
+const TARIFS=[['Riquet',200],['Tazmalt',400],['Ouzellaguen',500]];
+let argent=300; // dinars du joueur au début de la partie
+const CRIS=['Aya arkev arkev adirooh','Aya Rekva batel asobo s lekhlas','Aya Riquet Tazmalt Ouzellaguen'];
+// x : position, sens : 1 vers la droite, cri : temps de cri restant, n : phrase criée, pas : distance parcourue
+const CH={x:J9C,sens:1,cri:2.8,n:0,pas:0,humeur:null};
+function bougeChauffeur(d){
+ if(CH.cri>0){CH.cri-=d;if(CH.cri<=0)CH.n=(CH.n+1)%CRIS.length;return}
+ const avant=CH.x,but=J9C+CH.sens*230;CH.x=toward(CH.x,but,75*d);CH.pas+=Math.abs(CH.x-avant);
+ if(CH.x===but){CH.sens*=-1;CH.cri=3}}
+function dessineChauffeur(){
+ const C=I.chauffeur,px=CH.x-cam;if(gareFermee()||!C.complete||!C.width||px<-250||px>1530)return;
+ let ligne,i,face=CH.sens;
+ if(ouvert==='bus'){ // il se tourne vers le héros
+  face=x<CH.x?-1:1;const parle=dial&&dial.n<dial.pages[dial.i].length;
+  if(CH.humeur){ligne=3;i=CH.humeur==='refus'?3:5}else{ligne=2;i=parle?(performance.now()/140|0)%10:0}}
+ else if(CH.cri>0){ligne=1;const k=(temps/140|0)%14;i=k<8?k:14-k}
+ else{ligne=0;i=(CH.pas/17|0)%8}
+ const e=.91,sol=596;
+ g.fillStyle='rgba(30,20,13,.35)';g.beginPath();g.ellipse(px,sol-2,52,9,0,0,7);g.fill();
+ g.save();g.translate(px,sol);g.scale(face,1);g.drawImage(C,i*400,ligne*260,400,260,-200*e,-257*e,400*e,260*e);g.restore()}
+// Bulle en forme de nuage au-dessus de sa tête, pendant qu'il crie.
+function bulleCri(){
+ const px=CH.x-cam;if(gareFermee()||ouvert==='bus'||CH.cri<=0||px<-100||px>1380)return;
+ g.save();const cap=21;
+ const lignes=[''];for(const m of CRIS[CH.n].split(' ')){const l=lignes[lignes.length-1],essai=l?l+' '+m:m;if(l&&largeurTexte(essai)*cap>280)lignes.push(m);else lignes[lignes.length-1]=essai}
+ const rx=Math.max(...lignes.map(largeurTexte))*cap/2+22,ry=lignes.length*17+16,cx=Math.max(rx+30,Math.min(1250-rx,px)),cy=318-ry;
+ const ronds=[];for(let j=0;j<14;j++){const a=j/14*Math.PI*2;ronds.push([cx+Math.cos(a)*rx*.9,cy+Math.sin(a)*ry*.85,22])}
+ ronds.push([px+8,cy+ry+22,10],[px+2,cy+ry+42,6]);
+ const trace=()=>{for(const [a,b,c] of ronds){g.beginPath();g.arc(a,b,c,0,7);g.stroke();g.fill()}g.beginPath();g.ellipse(cx,cy,rx*.95,ry*.95,0,0,7);g.fill()};
+ g.strokeStyle='#2a3550';g.lineWidth=6;g.fillStyle='#fff';
+ for(const [a,b,c] of ronds){g.beginPath();g.arc(a,b,c,0,7);g.stroke()}
+ for(const [a,b,c] of ronds){g.beginPath();g.arc(a,b,c,0,7);g.fill()}
+ g.beginPath();g.ellipse(cx,cy,rx*.95,ry*.95,0,0,7);g.fill();
+ lignes.forEach((l,j)=>dessinePolice(l,cx,cy+(j-(lignes.length-1)/2)*34,cap));g.restore()}
+function parlerBus(){
+ const adieu={texte:'Ar thufath (Au revoir)',action:()=>panneau('bus')};
+ const dit=(texte,choix,humeur=null)=>{CH.humeur=humeur;ouvrirDialogue([texte],[...choix,adieu])};
+ const prix=([nom,da])=>dit(nom+' : '+da+' DA.',[
+  {texte:'Oui (j’ai '+argent+' DA)',action:()=>{if(argent<da)return dit('Aya qowed !',[],'refus');argent-=da;dit('Aya arkev !',[])}},
+  {texte:'Non',action:()=>dit('Trebib ara felli.',[],'hausse')}]);
+ dit('Azul, anda tedudh ?',TARIFS.map(t=>({texte:t[0],action:()=>prix(t)})))}
+function interagir(){if(ouvert)return;if(devantBus())panneau('bus');else if(nearDoor())tap=true;else if(echelleProche()){K.up=true;setTimeout(()=>K.up=false,150)}else message('Rien à proximité')}
+// Actions pas encore développées : brancher ici le futur combat et le futur inventaire.
+const attaquer=()=>message('Combat : pas encore disponible');
+// ───── Inventaire ─────
+// Ajouter un objet : inventaire.push({nom,texte,image,nombre,utiliser:()=>{...}}). utiliser est facultatif.
+// Les deux objets « exemple » servent à tester : les retirer de la liste quand les vrais objets existeront.
+const inventaire=[
+ {nom:'Bidon jaune (exemple)',texte:'Un bidon pour transporter du carburant.',image:'bidon_jaune.png',nombre:1},
+ {nom:'Bidon bleu (exemple)',texte:'Un bidon pour faire des réserves d’eau.',image:'bidon_bleu.png',nombre:1}];
+let choisi=null,onglet='sac',page=0;
+// L’argent apparaît dans le sac sous forme de billets (dessins du jeu), recalculés à partir de la somme.
+const BILLETS=[1000,500,200,100].map(v=>({nom:'Billet de '+v+' DA',texte:'Argent algérien (DZ) pour payer.',image:'billet_'+v+'.png',nombre:0,billet:v}));
+function sac(){let reste=argent;for(const b of BILLETS){b.nombre=Math.floor(reste/b.billet);reste%=b.billet}
+ return[...BILLETS.filter(b=>b.nombre),...inventaire]}
+function utiliser(){
+ if(!choisi)return message('Aucun objet sélectionné');
+ if(choisi.utiliser)choisi.utiliser(choisi);else message(choisi.nom+' : pas encore utilisable')}
+// Zones de clic placées en pixels sur l'image de l'inventaire (1672 × 941).
+const zone=(px,py,w,h)=>`left:${px/16.72}%;top:${py/9.41}%;width:${w/16.72}%;height:${h/9.41}%`;
+// Le sac défile rangée par rangée (au moins 36 cases) : flèches, molette ou glissement du doigt.
+const rangeesMax=()=>Math.ceil(Math.max(36,sac().length)/6)-3;
+function defiler(s){const p=Math.max(0,Math.min(rangeesMax(),page+s));if(ouvert&&$('inv')&&onglet==='sac'&&p!==page){page=p;dessineInventaire()}}
+addEventListener('wheel',e=>defiler(Math.sign(e.deltaY)),{passive:true});
+let glisse=null;
+addEventListener('pointerdown',e=>glisse=[e.clientX,e.clientY],true);
+addEventListener('pointerup',e=>{if(!glisse)return;const d=matchMedia('(orientation:portrait)').matches?glisse[0]-e.clientX:e.clientY-glisse[1];glisse=null;if(Math.abs(d)>30)defiler(d<0?1:-1)},true);
+function dessineInventaire(){
+ const btn=(cls,nom,st,dedans='',etat='')=>`<button class="${cls}" aria-label="${nom}" style="${st}" ${etat}>${dedans}</button>`;
+ let h='<div id="inv" role="dialog" aria-label="Inventaire"><img src="hud/inventaire.png" alt="">';
+ h+=btn('x','Fermer',zone(1516,42,128,118));
+ [['sac','Sac',449,235],['carte','Carte',687,219],['quetes','Quêtes',912,207]].forEach(([id,nom,px,w])=>
+  h+=btn('tab'+(onglet===id?' actif':''),nom,zone(px,124,w,100),onglet===id?`<img src="hud/onglet_${id}.png" alt="">`:'',`data-tab="${id}" aria-pressed="${onglet===id}"`));
+ h+=`<div class="barre" style="top:75.8%"><img src="hud/remplissage_sante.png" alt="Santé" style="clip-path:inset(0 ${100-health}% 0 0 round 99px)"></div>`;
+ h+=`<div class="barre" style="top:84%"><img src="hud/remplissage_endurance.png" alt="Endurance" style="clip-path:inset(0 ${100-stamina}% 0 0 round 99px)"></div>`;
+ if(onglet==='sac'){
+  for(let i=0;i<18;i++){const o=sac()[page*6+i];
+   h+=btn('case'+(o&&o===choisi?' on':''),o?o.nom:'Case vide',zone([452,640,824,1002,1185,1364][i%6],[250,400,547][i/6|0],160,132),
+    o?`<img src="${o.image}" alt=""><b>${o.nombre}</b>`:'',`data-case="${page*6+i}"`)}
+  h+=btn('haut','Page précédente',zone(1540,240,56,56))+btn('bas','Page suivante',zone(1540,612,56,58));
+ }else if(onglet==='carte'){const pos=v=>(3+94*v/FIN)+'%',ici=inside?(lieu==='taverne'?TDOOR:DOOR):x;
+  h+=`<div class="page"><h2>Carte</h2><div class="plan"><span style="left:${pos(DOOR)}">🏠</span><span style="left:${pos(LADDER+350)}">🪜</span><span style="left:${pos(TDOOR)}">🍺</span><span style="left:${pos(ST.x+ST.w/2)}">🚌</span><span style="left:${pos(ici)};bottom:4cqw">📍 ${inside?(lieu==='taverne'?'Dans la taverne':'Dans la maison'):'Vous'}</span></div></div>`;
+ }else if(onglet==='quetes')h+='<div class="page"><h2>Quêtes</h2><p>Aucune quête pour le moment.</p></div>';
+ h+=`<div id="solde" style="${zone(118,552,262,40)}"></div>`; // somme sous le personnage
+ const o=onglet==='sac'&&choisi;
+ h+=`<div class="detail">${o?`<img src="${o.image}" alt=""><div><b>${o.nom}</b><span>${o.texte}</span></div>`:''}</div>`;
+ h+=btn('use','Utiliser',zone(1163,752,200,100),'',o?'':'disabled')+btn('sup','Supprimer',zone(1386,750,220,102),'',o&&!o.billet?'':'disabled');
+ $('voile').innerHTML=h+'</div>';ecrirePolice($('solde').appendChild(document.createElement('span')),argent+' DA');
+ for(const b of $('inv').querySelectorAll('button'))b.onclick=()=>{
+  const c=b.classList;
+  if(c.contains('x'))return retour();
+  if(b.dataset.tab)onglet=b.dataset.tab;
+  else if(b.dataset.case!=null)choisi=sac()[b.dataset.case]||null;
+  else if(c.contains('haut'))page=Math.max(0,page-1);
+  else if(c.contains('bas'))page=Math.min(rangeesMax(),page+1);
+  else if(c.contains('use')){utiliser();return}
+  else if(c.contains('sup')){ // deux appuis pour éviter de supprimer par erreur
+   if(!c.contains('confirme')){c.add('confirme');message('Appuie encore pour supprimer');setTimeout(()=>c.remove('confirme'),1600);return}
+   inventaire.splice(inventaire.indexOf(choisi),1);choisi=null}
+  dessineInventaire()}}
+// ───── Menu pause ─────
+const DON_URL=''; // coller ici l'adresse de la vraie page de soutien
+let sous=false;
+const CLE='kabybot.sauvegarde.';
+// Transparence des boutons d’action et du joystick : 0 (opaques) à 100 % (invisibles mais toujours actifs).
+let transp=0;try{transp=Math.max(0,Math.min(100,+localStorage.getItem('kabybot.transp')||0))}catch(_){}
+function reglerTransp(v){transp=Math.max(0,Math.min(100,v));$('hud').style.setProperty('--op',1-transp/100);try{localStorage.setItem('kabybot.transp',transp)}catch(_){}}
+reglerTransp(transp);
+const instantane=()=>({x,y,vx,vy,face,cam,off,climbing,ct,inside,lieu,health,stamina,tired,pose,br,heureJeu,argent,inventaire:inventaire.map(o=>({...o}))});
+function appliquer(e){
+ ({x,y,vx,vy,face,cam,off,climbing,ct,inside,health,stamina,tired,pose,br,heureJeu}=e);lieu=e.lieu||'maison';argent=e.argent??300;
+ inventaire.splice(0,inventaire.length,...e.inventaire.map(o=>({...o})));
+ choisi=null;page=0;doorOpen=false;entree=0;tap=false;upWas=false;held=false;land=0;rest=0;phase=0;souffle=0;geste=null}
+let DEPART; // état du début de partie, mémorisé avant la première image
+const lire=n=>{try{const v=JSON.parse(localStorage.getItem(CLE+n));return v&&v.etat?v:null}catch(_){return null}};
+function dessinePause(){
+ sous=false;$('voile').innerHTML='<div id="menu" role="dialog" aria-label="Menu pause"><img src="hud/menu_pause.png" alt=""><button data-a="reprendre" aria-label="Reprendre" style="left:17.64%;top:15.46%;width:63.69%;height:11.84%"></button><button data-a="nouvelle" aria-label="Nouvelle partie" style="left:17.64%;top:27.74%;width:63.69%;height:11.84%"></button><button data-a="charger" aria-label="Charger" style="left:17.64%;top:39.80%;width:63.69%;height:11.51%"></button><button data-a="sauver" aria-label="Sauvegarder" style="left:17.64%;top:51.54%;width:63.69%;height:11.07%"></button><button data-a="reglages" aria-label="Paramètres" style="left:17.64%;top:62.72%;width:63.69%;height:10.31%"></button><button data-a="propos" aria-label="À propos" style="left:17.64%;top:73.14%;width:63.69%;height:10.09%"></button><button data-a="don" aria-label="Don" style="left:17.64%;top:83.33%;width:63.69%;height:10.09%"></button><button data-a="x" aria-label="Fermer" style="border-radius:50%;left:86.71%;top:4.50%;width:13.29%;height:12.50%"></button></div>';
+ for(const b of $('menu').querySelectorAll('button'))b.onclick=()=>ACTIONS[b.dataset.a]();
+ $('menu').querySelector('button').focus({preventScroll:true})}
+// Page secondaire : liste de [libellé, action, désactivé] suivie d'un bouton Retour.
+function fenetre(titre,texte,choix=[],retourTexte='Retour'){
+ sous=true;$('voile').innerHTML=`<div class="boite" role="dialog" aria-label="${titre}"><h2>${titre}</h2><p>${texte}</p></div>`;
+ const boite=$('voile').firstChild;
+ for(const [t,f,non,cls] of [...choix,[retourTexte,dessinePause]]){const b=document.createElement('button');b.textContent=t;b.onclick=f;b.disabled=!!non;if(cls)b.className=cls;boite.append(b)}
+ boite.querySelector('button:not(:disabled)').focus({preventScroll:true})}
+const confirmer=(titre,texte,oui,f)=>fenetre(titre,texte,[[oui,f]],'Annuler');
+const reprendre=()=>panneau(ouvert);
+function emplacements(titre,charge){
+ fenetre(titre,'Choisis un emplacement.',[1,2,3].map(n=>{const s=lire(n);
+  const nom='Partie '+n+' : '+(s?new Date(s.date).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'vide');
+  const ecrire=()=>{try{localStorage.setItem(CLE+n,JSON.stringify({date:Date.now(),etat:instantane()}));dessinePause();message('Partie '+n+' sauvegardée')}
+   catch(_){fenetre('Sauvegarde impossible','Le navigateur bloque l’enregistrement. Quitte la navigation privée puis réessaie.')}};
+  const action=charge?()=>confirmer('Charger la partie '+n+' ?','La progression non sauvegardée sera perdue.','Charger',()=>{appliquer(s.etat);reprendre()})
+   :s?()=>confirmer('Remplacer la partie '+n+' ?','L’ancienne sauvegarde sera écrasée.','Remplacer',ecrire):ecrire;
+  return[nom,action,charge&&!s,'choix']}))}
+const ACTIONS={
+ reprendre,x:reprendre,
+ nouvelle:()=>confirmer('Nouvelle partie ?','La progression non sauvegardée sera perdue. Tes sauvegardes sont conservées.','Recommencer',()=>{appliquer(DEPART);reprendre()}),
+ charger:()=>emplacements('Charger',true),
+ sauver:()=>emplacements('Sauvegarder',false),
+ reglages:(garde)=>{
+  const change=(d)=>()=>{reglerTransp(transp+d);ACTIONS.reglages(d>0?1:0)};
+  fenetre('Paramètres','Clavier : flèches ou ZQSD, Maj courir, Espace sauter.<br>E interagir, I inventaire, M carte, Échap pause.<br><br>Transparence des boutons : '+transp+' %',[
+   ['− 10',change(-10),transp<=0],['+ 10',change(10),transp>=100],
+   ['Son de saisie : '+(sonSaisie?'activé':'coupé'),()=>{sonSaisie=!sonSaisie;try{localStorage.setItem('kabybot.son',sonSaisie?'1':'0')}catch(_){};ACTIONS.reglages()},false,'choix']]);
+  if(garde!=null){const b=$('voile').querySelectorAll('button')[garde];if(!b.disabled)b.focus({preventScroll:true})}},
+ propos:()=>fenetre('À propos','Kaby-Bot, niveau 1. Jeu de plateforme 2D cartoon.<br><br>Crédits de l’équipe : à compléter.'),
+ don:()=>DON_URL?fenetre('Soutenir Kaby-Bot','La page de soutien s’ouvre dans un nouvel onglet.',[['Ouvrir la page',()=>window.open(DON_URL,'_blank','noopener')]]):fenetre('Soutenir Kaby-Bot','La page de soutien n’est pas encore disponible. Aucun paiement n’est possible pour le moment.')};
+const retour=()=>ouvert==='pause'&&sous?dessinePause():panneau(ouvert);
+// Clavier et manette dans le menu.
+const choixVisibles=()=>[...$('voile').querySelectorAll('button:not(:disabled)')].filter(b=>b.offsetParent);
+function viser(sens){const l=choixVisibles(),i=l.indexOf(document.activeElement);l[(i<0?0:i+sens+l.length)%l.length]?.focus({preventScroll:true})}
+const valider=()=>{const b=document.activeElement;if(choixVisibles().includes(b))b.click();else if(dial)avancer()};
+addEventListener('keydown',e=>{if(ouvert!=='pause'&&ouvert!=='bus')return;
+ const c=e.code,sens=['ArrowDown','ArrowRight','KeyS','KeyD'].includes(c)?1:['ArrowUp','ArrowLeft','KeyW','KeyA'].includes(c)?-1:c==='Tab'?(e.shiftKey?-1:1):0;
+ if(sens)viser(sens);else if(c==='Enter'||c==='NumpadEnter'||c==='Space'){if(!e.repeat)valider()}
+ else if(c==='Escape'||e.key.toLowerCase()==='p'){if(!e.repeat)retour()}
+ e.preventDefault();e.stopImmediatePropagation()},true);
+let avantPad={};
+function manette(){
+ const p=[...(navigator.getGamepads?.()||[])].find(Boolean);if(!p)return;
+ const B=i=>!!p.buttons[i]?.pressed,v=p.axes[1]||0,etat={start:B(9),a:B(0),b:B(1),haut:B(12)||v<-.6,bas:B(13)||v>.6};
+ const neuf=k=>etat[k]&&!avantPad[k];
+ if(neuf('start'))panneau(ouvert||'pause');
+ else if(ouvert==='pause'||ouvert==='bus'){if(neuf('haut'))viser(-1);if(neuf('bas'))viser(1);if(neuf('a'))valider();if(neuf('b'))retour()}
+ avantPad=etat}
+function panneau(nom){
+ ouvert=ouvert===nom?null:nom;sous=false;dial=null;$('hud').classList.remove('dialogue');lacher();$('voile').hidden=!ouvert;
+ $('voile').className=ouvert==='pause'?'pause':'';$('hud').classList.toggle('fige',!!ouvert);
+ if(!ouvert){$('voile').innerHTML='';return}
+ if(nom==='inv'||nom==='carte'){onglet=nom==='inv'?'sac':'carte';dessineInventaire();return}
+ if(nom==='bus')return parlerBus();
+ dessinePause()}
+bouton('bSaut',()=>K.jump=true,()=>K.jump=false);
+bouton('bCourir',()=>K.run=true,()=>K.run=false);
+bouton('bSuper',()=>K.super=true,()=>K.super=false);
+bouton('bInter',interagir);
+// Rond soleil / lune : un appui bascule entre midi et 22 h ; le cycle continue ensuite normalement.
+const basculerJour=()=>{if(!ouvert)heureJeu=obscurite()>=.5?12:22};
+$('meteo').onclick=basculerJour;
+$('meteo').onkeydown=e=>{if(e.code==='Enter'||e.code==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)basculerJour()}};
+bouton('bAtt',attaquer);bouton('bUse',utiliser);
+bouton('bInv',()=>{},()=>panneau('inv'));bouton('bCarte',()=>{},()=>panneau('carte'));bouton('bPause',()=>{},()=>panneau('pause'));
+addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();
+ if(e.code==='Escape'||k==='p')panneau(ouvert||'pause');else if(k==='i')panneau('inv');else if(k==='m')panneau('carte');else if(k==='e')interagir()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){lacher();if(!ouvert)panneau('pause')}});
+// Joystick analogique : base fixe, poignée mobile, retour au centre.
+{const J=$('joy');let doigt=null;
+ const bouge=e=>{const r=$('base').getBoundingClientRect(),R=r.width/2;
+  let dx=(e.clientX-r.left-R)/R,dy=(e.clientY-r.top-R)/R;
+  if(matchMedia('(orientation:portrait)').matches)[dx,dy]=[dy,-dx]; // écran tenu droit : le jeu est pivoté
+  const d=Math.hypot(dx,dy);if(d>1){dx/=d;dy/=d}
+  $('knob').style.transform=`translate(${dx*4.5}cqw,${dy*4.5}cqw)`;
+  K.left=dx<-.3;K.right=dx>.3;K.up=dy<-.55;K.down=dy>.55};
+ const fin=e=>{if(e.pointerId!==doigt)return;doigt=null;$('knob').style.transform='';K.left=K.right=K.up=K.down=false};
+ J.onpointerdown=e=>{e.preventDefault();doigt=e.pointerId;try{J.setPointerCapture(doigt)}catch(_){};bouge(e)};
+ J.onpointermove=e=>{if(e.pointerId===doigt)bouge(e)};
+ J.onpointerup=J.onpointercancel=J.onlostpointercapture=fin}
+// ───── Météo réelle d'Akbou (Open-Meteo, sans clé). Sans réseau : seuls le jour et la nuit sont affichés. ─────
+let meteo=null;
+async function chargeMeteo(){
+ try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.46&longitude=4.53&current=temperature_2m,weather_code');
+  if(!r.ok)throw 0;const c=(await r.json()).current;meteo={t:Math.round(c.temperature_2m),code:c.weather_code,a:Date.now()}}
+ catch(_){if(meteo&&Date.now()-meteo.a>36e5)meteo=null}}
+// Page publiée : réseau externe bloqué, météo en ligne désactivée.
+const ciel=c=>c<=1?'clair':c===2?'eclaircies':c===3?'nuageux':c<=48?'brouillard':c>=95?'orage':c>=71&&c<=77||c===85||c===86?'neige':'pluie';
+function icone(type,n){
+ const astre=(x,y,r)=>n?`<path d="M${x+r*.35} ${y-r}A${r} ${r} 0 1 0 ${x+r} ${y+r*.35}A${r*.8} ${r*.8} 0 0 1 ${x+r*.35} ${y-r}Z" fill="#fff1b8"/>`
+  :`<circle cx="${x}" cy="${y}" r="${r*.7}" fill="#ffd23f"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="3 ${r*.785-3}"/>`;
+ if(type==='clair')return astre(32,22,18);
+ const nuage='<path d="M17 32a9 9 0 0 1 1-18 13 13 0 0 1 24-2 10 10 0 0 1 4 20Z" fill="#eef3fb" stroke="#8fa2c0" stroke-width="1.5"/>';
+ if(type==='eclaircies')return astre(44,13,11)+nuage;
+ if(type==='nuageux')return nuage;
+ if(type==='brouillard')return nuage+'<path d="M12 37h38M18 42h30" stroke="#dfe7f5" stroke-width="3" stroke-linecap="round"/>';
+ if(type==='pluie')return nuage+'<path d="M22 35l-3 7M33 35l-3 7M44 35l-3 7" stroke="#a9dcff" stroke-width="3" stroke-linecap="round"/>';
+ if(type==='neige')return nuage+'<path d="M21 38h.1M32 41h.1M43 38h.1" stroke="#fff" stroke-width="5" stroke-linecap="round"/>';
+ return nuage+'<path d="M34 26l-9 10h6l-3 8 11-11h-6l4-7Z" fill="#ffd23f"/>'}
+const vu={};
+const maj=(cle,v,f)=>{if(vu[cle]!==v){vu[cle]=v;f(v)}};
+function hud(){
+ maj('vie',Math.round(health*10)/10,v=>$('vie').style.clipPath=`inset(0 ${100-v}% 0 0 round 99px)`);
+ maj('souffle',Math.round(stamina*10)/10,v=>$('souffle').style.clipPath=`inset(0 ${100-v}% 0 0 round 99px)`);
+ maj('argent',argent,v=>ecrirePolice($('argent').appendChild($('argent').firstChild||document.createElement('span')),v+' DA'));
+ maj('vide',tired,v=>$('souffle').classList.toggle('vide',v));
+ maj('inter',nearDoor()||echelleProche()||devantBus(),v=>$('bInter').classList.toggle('off',!v));
+ const n=nk>=.5,type=meteo?ciel(meteo.code):'clair',label=(n?'Nuit':'Jour')+(meteo?' '+meteo.t+'°':''),visible=meteo?meteo.t+'°':''; // texte affiché : la température seule
+ maj('meteo',type+label,()=>{const M=$('meteo');M.classList.toggle('nuit',n);M.querySelector('svg').innerHTML=icone(type,n);M.querySelector('b').textContent=visible;
+  M.setAttribute('aria-label','Basculer jour ou nuit. Actuellement : '+label+(meteo?', '+type:', météo indisponible'))});
+ const H=Math.floor(heureJeu),m=Math.floor((heureJeu-H)*60);
+ maj('heure',String(H).padStart(2,'0')+':'+String(m).padStart(2,'0'),v=>$('heure').textContent=v)}
+// ───── Cycle jour / nuit : 1 minute de jeu = 1 seconde réelle (une journée dure 24 minutes) ─────
+// Nuit de 18h à 6h, jour le reste du temps (fondu d’une demi-heure de chaque côté). L'horloge démarre à l'heure de l'appareil ; #h14 ou #h22 dans l'adresse choisit l'heure de départ.
+let nk=0,heureJeu=new Date().getHours()+new Date().getMinutes()/60;
+const lireHash=()=>{const m=/^#h(\d{1,2})$/.exec(location.hash);if(m&&+m[1]<24)heureJeu=+m[1]};
+lireHash();addEventListener('hashchange',lireHash);
+function obscurite(){const h=heureJeu,c=v=>Math.max(0,Math.min(1,v));
+ return h<12?c(6.5-h):c(h-17.5)}
+const toward=(a,b,s)=>a<b?Math.min(a+s,b):Math.max(a-s,b);
+// Murs de chaque lieu, en [début, fin] : ajouter une ligne pour tout nouveau mur ; le joueur s'arrête à sa limite.
+const MURS={dehors:[[-100,0],[FIN,FIN+100]],maison:[[0,108],[1824,IW]],taverne:[[0,70],[2410,TW]]},DEMI=52; // DEMI : demi-largeur du corps
+const murs=()=>MURS[inside?lieu:'dehors'];
+const contreMur=sens=>sens!==0&&murs().some(([a,b])=>x+sens*2+DEMI>a&&x+sens*2-DEMI<b);
+// Petites animations au repos, tirées au hasard : regarder en haut, en bas, ou derrière soi.
+let geste=null,gt=0,attente=3,dernier=0;
+function gesteRepos(dt,libre){
+ if(!libre){geste=null;gt=0;attente=2+Math.random()*3;return}
+ if(!geste){attente-=dt;if(attente<=0){geste=['haut','bas','derriere'].filter(q=>q!==dernier)[Math.random()*2|0];dernier=geste;gt=0}}
+ else{gt+=dt;if(gt>=2.2){geste=null;attente=2+Math.random()*4}}
+}
+// ───── Rendu de nuit ─────
+// nk va de 0 (jour) à 1 (nuit) : carte de lumière multipliée sur le décor, personnage éclairé à part, halos et reflets.
+const toile=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+const [LM,lg]=toile(640,360),[TMP,tg]=toile(1280,720),[FG,fg]=toile(1280,720),[PC,pg]=toile(400,360),[RIM,rg]=toile(400,360);
+const OR='255,170,60';
+function halo(c,px,py,r,rgb,o,aplat=1){if(px<-r||px>1280+r)return;c.save();c.translate(px,py);c.scale(1,aplat);
+ o*=c===lg?1:nk;
+ const q=c.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,`rgba(${rgb},${o})`);q.addColorStop(.45,`rgba(${rgb},${o*.45})`);q.addColorStop(1,`rgba(${rgb},0)`);
+ c.fillStyle=q;c.fillRect(-r,-r,2*r,2*r);c.restore()}
+// Liste des lumières visibles. t : lampadaire, lanterne, fenêtre, porte ou feu ; y en coordonnées écran.
+function lumieres(now){
+ const u=now/1000,v=1+.03*Math.sin(u*9)+.02*Math.sin(u*23),l=[];
+ const add=(t,px,py,r,o=1)=>{if(px>-r&&px<1280+r)l.push({t,x:px,y:py,r:r*v,o})};
+ if(enTaverne()){const k=1.15;
+  for(const [a,b] of [[72,390],[700,300],[1035,270],[1640,300],[1465,487],[1806,487]])add('lanterne',a*k-cam,b*k-98,b>450?200:340);
+  add('feu',1958*k-cam,510*k-98,330*(1+2*(v-1)))}
+ else if(inside){const k=IW/1476;
+  add('lanterne',755*k-cam,265,420);add('feu',958*k-cam,92+315*1.3,380*(1+2*(v-1)))}
+ else{
+  add('rue',182-cam,241,370);if(taverneOuverte())add('porte',TAV.x+355-cam,470,190);
+  if(taverneOuverte())for(const [a,b] of [[220,341],[460,341]])add('lanterne',TAV.x+a-cam,b,160);if(taverneOuverte())add('fenetre',TAV.x+123-cam,375,110);add('rue',FIN-339+172-cam,246,370);
+  for(const [a,b] of [[137,215],[430,345],[868,345],[1503,345],[1612,468],[573,155],[1228,155]])add('lanterne',stX(a)-cam,stY(b),110);
+  for(let j=0;j<10;j++)add('rue',368+j*1465+(j%2?373:780)-14-cam,246,370);
+  const hx=100-cam,P=(a,b)=>[hx+a*1.15,53+b*1.15];
+  for(const a of [282,512])add('lanterne',...P(a,265),190);
+  for(const a of [200,590])add('fenetre',...P(a,282),110);
+  if(doorOpen)add('porte',...P(400,350),210)}
+ return l}
+function carteLumiere(l){
+ lg.setTransform(.5,0,0,.5,0,0);lg.globalCompositeOperation='source-over';
+ lg.fillStyle=`rgb(${(inside?[92,86,128]:[58,74,138]).map(v=>Math.round(255+(v-255)*nk))})`;lg.fillRect(0,0,1280,720);
+ lg.globalCompositeOperation='lighter';
+ for(const {t,x:px,y:py,r} of l){
+  halo(lg,px,py,r,'255,190,105',t==='fenetre'?.7:.95);
+  if(t==='rue'){halo(lg,px,584,r*.85,'255,180,95',.85,.3);halo(lg,px,py,70,'255,225,160',.8)}
+  if(t==='lanterne'&&!inside){halo(lg,px,584,150,'255,180,95',.6,.28);halo(lg,px,py,55,'255,225,160',.8)}
+  if(t==='porte')halo(lg,px,585,190,'255,185,100',.9,.28);
+  if(t==='feu')halo(lg,px,590,330,'255,130,50',.7,.28)}
+}
+// Multiplie la carte de lumière sur les seuls pixels déjà dessinés (le ciel transparent reste intact).
+function eclaire(c){
+ tg.globalCompositeOperation='copy';tg.drawImage(LM,0,0,1280,720);
+ tg.globalCompositeOperation='destination-in';tg.drawImage(c.canvas,0,0);
+ c.save();c.globalCompositeOperation='multiply';c.drawImage(TMP,0,0);c.restore()}
+// Reflets sur les pavés (ou le tapis) : petites stries horizontales sous chaque source, qui scintillent.
+function reflets(l,now){
+ for(const {t,x:px} of l){if(t==='fenetre')continue;
+  const fort=t==='rue'?1:t==='feu'?.8:.6,monde=Math.round(px+cam);
+  for(let i=0;i<16;i++){
+   const h=Math.abs(Math.sin(monde*.013+i*12.9898)*43758.5453)%1,yy=562+i*4.2,
+    w=(46-i*1.7)*(.5+h),o=(inside?.05:.2)*fort*(1-i/19)*(.75+.25*Math.sin(now/420+i*1.9+h*6));
+   halo(g,px+(h-.5)*64,yy,w,'255,205,120',o,.07)}}
+}
+// Lumière principale reçue par le personnage : sa force (0 à 1) et son côté.
+function eclairage(l){
+ let f=0,dx=0;const px=x-cam;
+ for(const s of l){const k=Math.max(0,1-Math.abs(s.x-px)/(s.r*1.15))*(s.t==='fenetre'?.4:1);if(k>f){f=k;dx=s.x-px}}
+ return{f,dx}}
+function ombreNuit({f,dx}){
+ if(climbing)return;const q=Math.max(.45,1-(590-y)/300),sens=dx>0?-1:1,long=60+Math.min(90,Math.abs(dx)*.4);
+ g.fillStyle=`rgba(5,6,20,${.45*f*q*nk})`;g.beginPath();g.ellipse(x-cam+sens*long*.7,590,long*q,9*q,0,0,7);g.fill()}
+// Personnage : teinte claire (jamais trop sombre) + liseré de lune + liseré chaud du côté de la lampe.
+function personnageNuit(l,dessine){
+ const {f,dx}=eclairage(l),px=x-cam,ox=200-Math.round(px),oy=300-Math.round(y),main=g;
+ pg.setTransform(1,0,0,1,0,0);pg.clearRect(0,0,400,360);pg.setTransform(1,0,0,1,ox,oy);
+ g=pg;dessine();g=main;pg.setTransform(1,0,0,1,0,0);
+ const lisere=(ddx,ddy,couleur,o)=>{
+  rg.globalCompositeOperation='copy';rg.drawImage(PC,0,0);
+  rg.globalCompositeOperation='destination-out';rg.drawImage(PC,ddx,ddy);
+  rg.globalCompositeOperation='source-in';rg.fillStyle=couleur;rg.fillRect(0,0,400,360);
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=o*nk;g.drawImage(RIM,-ox,-oy);g.restore()};
+ const mix=(a,b)=>a.map((c,i)=>Math.round(c+(b[i]-c)*f));
+ const teinte=mix(inside?[195,185,205]:[170,188,232],[255,236,205]).map(v=>Math.round(255+(v-255)*nk));
+ // copie intacte pour les liserés, puis teinte appliquée sur le dessin
+ tg.globalCompositeOperation='copy';tg.drawImage(PC,0,0);
+ tg.globalCompositeOperation='source-in';tg.fillStyle=`rgb(${teinte})`;tg.fillRect(0,0,400,360);
+ halo(g,px,y-110,150,'120,150,235',inside?.08:.2); // léger contre-jour : la silhouette se détache du fond
+ g.drawImage(PC,-ox,-oy);
+ g.save();g.globalCompositeOperation='multiply';g.drawImage(TMP,0,0,400,360,-ox,-oy,400,360);g.restore();
+ lisere(0,4,'rgb(150,190,255)',.3);
+ if(f>.05)lisere(dx>0?-5:5,2,'rgb(255,185,90)',Math.min(.4,.1+f*.35));
+}
+// Ciel étoilé derrière le décor, puis halos et reflets ajoutés par-dessus.
+function ambiance(l,now){
+ g.save();
+ if(!inside){const fx=-cam*340/(FIN-1280);g.globalCompositeOperation='destination-over';g.globalAlpha=nk;if(I.far_night.complete)g.drawImage(I.far_night,fx,0);g.globalAlpha=1;if(I.far.complete)g.drawImage(I.far,fx,0)}
+ g.globalCompositeOperation='lighter';
+ for(const {t,x:px,y:py,r} of l){
+  if(t==='rue'){halo(g,px,py,r*.48,OR,.34);halo(g,px,py,34,'255,235,160',.95)}
+  else if(t==='lanterne'){halo(g,px,py,inside?150:80,OR,.35);halo(g,px,py,inside?45:19,'255,235,160',.9)}
+  else if(t==='fenetre')halo(g,px,py,48,'255,160,50',.75);
+  else if(t==='porte')halo(g,px,py,120,OR,.5);
+  else halo(g,px,py,120,'255,120,30',.3)}
+ reflets(l,now);
+ g.restore()}
+function step(d){
+ // LOI DU JEU : un lieu qui ferme met le joueur dehors, devant sa porte (le jour peut se lever pendant qu'il est dedans).
+ if(enTaverne()&&!taverneOuverte()){inside=false;x=TDOOR;y=590;vx=vy=off=0;entree=0;tap=false;cam=Math.max(0,Math.min(FIN-1280,x-640));message('Il fait jour : la taverne ferme.');return}
+ const up=!!K.up&&!upWas;upWas=!!K.up;
+ if(!nearDoor())doorOpen=false;
+ const use=tap&&nearDoor();tap=false; // porte : bouton Interagir (ou touche E) uniquement
+ // Un seul appui : la porte s'ouvre, reste visible un court instant, puis on entre.
+ if(entree>0){entree-=d;if(entree<=0){doorOpen=false;inside=true;x=lieu==='taverne'?TSORTIE:230;cam=0;face=1}return}
+ // LOI DU JEU : après toute porte, la caméra se place directement sur le héros (x), jamais sur la position d’un autre bâtiment.
+ if(use){off=0;vx=0;
+  if(inside){inside=false;x=lieu==='taverne'?TDOOR:DOOR;cam=Math.max(0,Math.min(FIN-1280,x-640))}else if(Math.abs(x-TDOOR)<75&&!taverneOuverte())message('La taverne est fermée. Reviens ce soir.');
+  else{lieu=Math.abs(x-TDOOR)<75?'taverne':'maison';doorOpen=lieu==='maison';entree=.35}
+  return}
+ // Objets grimpables : position x et hauteur maximale. Ajouter une ligne par objet.
+ const C=(inside?[]:[{x:LADDER,top:340}]).find(o=>Math.abs(x-o.x)<60);
+ if(!climbing&&K.up&&y>=590&&C){climbing=true;x=C.x;vx=0;vy=0;ct=0}
+ if(climbing){
+  const old=y;y=Math.max(C.top,Math.min(590,y+(!!K.down-!!K.up)*90*d));
+  ct+=(old-y)/90;
+  if(K.left||K.right||y>=590&&K.down)climbing=false;
+  cam+=(Math.max(0,x-640)-cam)*Math.min(1,6*d);return}
+ if(K.super){tired=false;pose=0} // test : jamais d’épuisement
+ const floor=y>=590,resting=floor&&(tired||pose>0),crouch=floor&&K.down&&!resting,voulu=resting?0:!!K.right-!!K.left,dir=contreMur(voulu)?0:voulu;
+ if(voulu&&!dir){vx=0;face=voulu}
+ if(floor||dir&&dir*vx<=0)vx=toward(vx,dir*(K.super?4200:crouch?90:K.run&&!tired?420:150),(dir?1400:1800)*(K.super||Math.abs(vx)>420?10:1)*d); // en l’air, l’élan est conservé
+ if(floor&&K.jump&&!held&&!crouch&&!resting){vy=-700;vx=dir?dir*Math.max(220,Math.abs(vx)):0} // saut seul : sur place ; avec une flèche : dans sa direction
+ if(held&&!K.jump&&vy<0)vy*=.5;
+ held=!!K.jump;
+ if(!floor||vy<0){vy+=1800*d;y+=vy*d;if(y>=590){y=590;vy=0;land=.12}}
+ const avant=x;x+=vx*d;
+ for(const [a,b] of murs())if(x+DEMI>a&&x-DEMI<b){x=avant<(a+b)/2?a-DEMI:b+DEMI;vx=0}
+ if(K.super){rest=0}
+ else if(K.run&&!tired&&!crouch&&Math.abs(vx)>180){rest=0;stamina=Math.max(0,stamina-12.5*d);if(!stamina)tired=true}
+ else{rest+=d;if(rest>.6)stamina=Math.min(100,stamina+(tired?12:20)*d)}
+ if(tired&&stamina>=30)tired=false;
+ // Épuisement : d'abord freiner (pieds qui courent), puis se pencher (0.8 s), enfin se redresser (1 s)
+ if(tired&&floor&&Math.abs(vx)<=10){vx=0;pose=Math.min(1,pose+d/.9);if(pose===1)br=(br+d/3.3)%1}
+ else if(!tired&&pose>0){pose=Math.max(0,pose-d/1.1);br=0}phase=y>=590&&Math.abs(vx)>10?(phase+Math.min(600,Math.abs(vx))*d/(K.down?62:Math.abs(vx)>180?136:79))%1:0;
+ // Course : un souffle complet toutes les deux foulées (24 images, le corps se répète tous les 12)
+ souffle=y>=590&&Math.abs(vx)>10?(souffle+Math.min(600,Math.abs(vx))*d/272)%1:0;
+ if(dir)face=dir;
+ land-=d;t+=d;
+ if(Math.abs(vx)>10)off=toward(off,Math.sign(vx)*140,250*d);
+ const goal=Math.max(0,Math.min(inside?largeur()-1280:FIN-1280,x+off-640));cam+=(goal-cam)*(Math.abs(vx)>420?1:Math.min(1,6*d)); // la caméra suit sans retard en super course
+}
+function frame(){
+ if(y<590)return vy<-450?'jump1':vy<150?'jump2':'jump3';
+ const s=Math.abs(vx);
+ if(pose>0||tired&&s<=10)return'rest';
+ if(K.down&&!tired)return Math.abs(vx)>10?'crouchwalk':'crouch';
+ if(s>180)return'run';
+ if(s>10)return'walk';
+ return land>0?'land':'idle';
+}
+let temps=0;
+function loop(now){
+ manette();
+ const ecoule=Math.min((now-(last??now))/1000,.1);last=now;if(!ouvert)temps+=ecoule*1000;
+ if(!ouvert){heureJeu=(heureJeu+ecoule/60)%24} // l'heure s'arrête dans les menus
+ if(!ouvert){step(Math.min(ecoule,1/30));bougeChauffeur(Math.min(ecoule,1/30))}
+ now=temps;
+ nk=obscurite();hud();
+ g.clearRect(0,0,1280,720);
+ const put=(i,x,y=0)=>{if(i.complete&&x-cam<1280&&x-cam+i.width>0)g.drawImage(i,x-cam,y)};
+ if(enTaverne()){g.fillStyle='#1c110a';g.fillRect(0,0,1280,720);if(I.taverne_in.complete)g.drawImage(I.taverne_in,-cam,-98,TW,833)}
+ else if(inside){g.fillStyle='#1c110a';g.fillRect(0,0,1280,720);if(I.house_in.complete)g.drawImage(I.house_in,-cam,92,IW,543);
+   // Feu animé : les flammes du dessin ondulent par fines bandes, leur hauteur et la lueur vacillent.
+   const F=I.fire,u=now/1000,k=IW/1476,h=1+.12*Math.sin(u*11)+.07*Math.sin(u*23),fx=920*k-cam,base=92+332*k;
+   if(F.complete){for(let r=0;r<64;r+=2){const up=(64-r)/64,sway=(Math.sin(u*9+r*.22)+.5*Math.sin(u*17+r*.41))*3.2*up;
+     g.drawImage(F,0,r,76,2,fx+sway,base-(64-r)*k*h,76*k,2*k*h+1)}
+    const gx=958*k-cam,gy=92+315*k,q=g.createRadialGradient(gx,gy,6,gx,gy,150);
+    q.addColorStop(0,`rgba(255,150,40,${.22+.07*Math.sin(u*13)+.04*Math.sin(u*31)})`);q.addColorStop(1,'rgba(255,120,20,0)');
+    g.save();g.globalCompositeOperation='lighter';g.fillStyle=q;g.fillRect(gx-150,gy-150,300,300);g.restore()}}
+ else{
+ if(!nk&&I.far.complete)g.drawImage(I.far,-cam*340/(FIN-1280),0);
+ put(I.start,0);
+ for(let j=0;j<10;j++){const m=368+j*1465;put(I.module,m);put(I.lamp,m+(j%2?373:780)-42,150)}
+ put(I.end,L-339);
+ if(cam>L-1400&&I.module.complete){g.drawImage(I.module,0,0,FIN-339-L,724,L-cam,0,FIN-339-L,724);put(I.end,FIN-339)}
+ if(I.gare.complete&&ST.x-cam<1280)g.drawImage(I.gare,ST.x-cam,ST.y,ST.w,ST.h);
+ const ouverte=taverneOuverte(),T=ouverte?I.taverne:I.taverne_ferme;
+ if(T.complete&&TAV.x-cam<1280&&TAV.x+TAV.w>cam){g.drawImage(T,TAV.x-cam,TAV.y,TAV.w,TAV.h);
+  const F=I.smoke;if(F.complete)for(let j=0;j<7;j++){const p=(now/4600+j/7)%1,r=22+46*p;g.save();g.globalAlpha=Math.min(1,p*7)*(1-p*p);g.drawImage(F,TAV.x-cam+150+60*p*p-r/2,62-60*p-r/2,r,r);g.restore()}}
+ dessineChien();dessineBus();dessineChauffeur();
+ // Maison au début de la mission ; la porte s'ouvre quand le joueur est devant.
+ const h=I.house_closed,o=I.house_open,hx=100-cam,near=doorOpen;
+ if(h.complete&&cam<960){g.drawImage(h,hx,53,856,547);if(near&&o.complete)g.drawImage(o,330,235,140,210,hx+330*1.15,53+235*1.15,161,241.5)}
+ // Fumée de la cheminée : bouffées qui montent, grossissent, dérivent avec le vent et s'effacent.
+ const S=I.smoke;if(S.complete&&cam<1250)for(let j=0;j<11;j++){const p=(now/5200+j/11)%1,r=28+74*p,
+   sx=832-cam+170*p*p+40*p+7*Math.sin(now/600+j*2.1)*p,sy=56-80*p;
+  g.save();g.globalAlpha=Math.min(1,p*7)*(1-p*p);g.translate(sx,sy);g.rotate(j*1.7+p*.8);g.drawImage(S,-r/2,-r/2,r,r);g.restore()}
+ // Plaque accrochée au mur, juste après l'échelle.
+ if(I.plaque.complete)g.drawImage(I.plaque,1720-170-cam,234)
+ // Échelle en bois
+ if(I.ladder.complete&&Math.abs(LADDER-cam-640)<760){g.fillStyle='rgba(30,20,13,.3)';g.beginPath();g.ellipse(LADDER-cam,589,92,11,0,0,7);g.fill();g.drawImage(I.ladder,LADDER-90-cam,96,180,500)}
+ }
+ const n=frame();gesteRepos(Math.min(.05,(now-(gesteRepos.avant||now))/1000),n==='idle'&&y>=590&&!climbing&&!Object.values(K).some(v=>v));gesteRepos.avant=now;
+ const a=n==='rest'||n==='idle'||n==='walk'||n==='run'||n==='crouchwalk',k=a&&n!=='rest'&&(tired||stamina<35)&&n!=='crouchwalk'?'_tired':a&&n!=='rest'&&t%3.7>3.57?'_blink':'',s=I[a?n+'_sheet'+k:n+k],i=n==='rest'?(!tired?120+Math.round((1-pose)*23):pose<1?Math.round(pose*23):24+(br*96|0)):n==='idle'?(t*(tired||stamina<35?11:5)|0)%32:n==='run'?souffle*18|0:a?phase*(n==='walk'?16:12)|0:0;
+ const q=Math.max(.45,1-(590-y)/300);
+ for(const [r,o] of [[62,.3],[46,.38]]){g.fillStyle=`rgba(30,20,13,${o*q})`;g.beginPath();g.ellipse(x-cam,588,r*q,r*q*.22,0,0,7);g.fill()}
+ const w=255,ht=212.5,cols=n==='rest'?8:4;
+ const perso=()=>{
+ if(climbing){const c=I.climb_sheet;if(c.complete){
+  // 12 poses vues de dos (8 + 4 transitions), 15 dessins par seconde, même échelle en largeur et en hauteur.
+  const f=((Math.floor(ct*15)%12)+12)%12;
+  g.drawImage(c,f*288,0,288,514,x-cam-67,y-226,124,221)}}
+ else if(geste&&I.idle_head.complete&&I.idle_body.complete){
+  // La tête pivote autour du cou sans être étirée.
+  const k=.85,env=Math.min(1,gt/.45,(2.2-gt)/.45),e=env*env*(3-2*env),angle=(geste==='haut'?-.2:geste==='bas'?.19:0)*e;
+  g.save();g.translate(x-cam,y);g.scale(geste==='derriere'&&gt>.15&&gt<2.05?-face:face,1);g.translate(-w/2,.5-ht);g.scale(k,k);
+  g.drawImage(I.idle_body,0,0);g.translate(150,82);g.rotate(angle);g.drawImage(I.idle_head,-150,-82);g.restore()}
+ else if(s.complete&&s.width){g.save();g.translate(x-cam,y);g.scale(face,1);
+  g.drawImage(s,i%cols*300,(i/cols|0)*250,300,250,-w/2,.5-ht,w,ht);g.restore()}
+ };
+ const premierPlan=()=>{if(!inside&&I.foreground.complete){g.drawImage(I.foreground,0,0,368,724,-cam,0,368,724);g.drawImage(I.foreground,1833,0,339,724,L-339-cam,0,339,724);g.drawImage(I.foreground,1833,0,339,724,FIN-339-cam,0,339,724);
+  g.save();g.translate(L-cam,0);g.scale(-1,1);g.drawImage(I.foreground,2022,0,150,724,-150,0,150,724);g.restore()}};
+ if(!nk){perso();premierPlan()}
+ else{
+  const l=lumieres(now),main=g;
+  carteLumiere(l);eclaire(g);ombreNuit(eclairage(l));ambiance(l,now);personnageNuit(l,perso); // lumières derrière le héros
+  if(!inside&&(cam<368||cam>L-339-1280)){fg.clearRect(0,0,1280,720);g=fg;premierPlan();g=main;eclaire(fg);g.drawImage(FG,0,0)} // arbres des deux extrémités
+ }
+ if(!inside)bulleCri();
+ requestAnimationFrame(loop);
+}
+DEPART=instantane();
+requestAnimationFrame(loop);
+</script></body></html>
