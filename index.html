@@ -2,6 +2,7 @@
 <title>Kaby-Bot – Akbou</title>
 <meta name="claude:search" content="Kaby-Bot, niveau 1 : petit jeu de plateforme 2D cartoon. Le joueur marche, court, saute et s’accroupit sur une promenade pavée devant une ville et des montagnes, avec une maison kabyle où l’on peut entrer. Commandes au clavier, joystick et boutons tactiles, cycle jour et nuit accéléré, menu pause avec sauvegarde et chargement, gare routière avec un minibus J9.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%232b7fd0' stroke='%23f2a91e' stroke-width='6'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='34' fill='%23fff'%3EK%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#eef4fa;--fg:#14243a;--b:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1724;--fg:#e8f0fa;--b:#223349;color-scheme:dark}}
@@ -33,7 +34,7 @@ body{overflow:hidden;background:#000;height:100vh;height:100dvh}
 #souffle.vide{animation:clign .7s infinite alternate}@keyframes clign{to{filter:brightness(.55)}}
 #bInv{right:calc(var(--g) + 27.6cqw);top:1.2cqw;width:6.6cqw}#bCarte{right:calc(var(--g) + 20.6cqw);top:1.2cqw;width:6.6cqw}
 #horloge{position:absolute;right:calc(var(--g) + 7.2cqw);top:1.6cqw;width:12.8cqw}
-#heure{position:absolute;left:41%;right:5%;text-align:center;top:50%;transform:translateY(-50%);color:#fff;font:700 2.5cqw system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#heure{position:absolute;left:38%;right:8%;text-align:center;top:50%;transform:translateY(-50%);color:#fff;font:800 2.05cqw/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 #bPause{right:var(--g);top:1.2cqw;width:6.6cqw}
 #joy{position:absolute;left:var(--g);bottom:var(--h);width:24cqw;height:22cqw;pointer-events:auto;touch-action:none}
 #base{position:absolute;left:2cqw;bottom:1cqw;width:17cqw;height:17cqw}
@@ -106,8 +107,8 @@ body{overflow:hidden;background:#000;height:100vh;height:100dvh}
 #hud #joy,#hud .tactile,#hud #bSuper{opacity:var(--op,1)}
 #argent,#solde{display:flex;align-items:center;justify-content:center;background:#fffdf5;border:.25cqw solid #c98a14;border-radius:3cqw;line-height:1.4em;word-spacing:.15em;white-space:nowrap}
 #argent{position:absolute;left:42%;top:74%;font-size:1.8cqw;padding:0 1.2cqw}
-#inv #solde{font-size:2.1cqw;gap:.8cqw;background:#fffdf5;border:.3cqw solid #c98a14;border-radius:1cqw;overflow:hidden}
-#hud #inv #solde>img{width:auto;height:80%}
+#inv #solde{font-size:1.6cqw;gap:.5cqw;padding:0 .5cqw;background:#fffdf5;border:.3cqw solid #c98a14;border-radius:1cqw;overflow:hidden}
+#hud #inv #solde>img{width:auto;height:72%}
 .mot{display:inline-block;white-space:nowrap}
 .mot .l{display:inline-block;position:relative;height:1.55em;vertical-align:top;font-style:normal;visibility:visible}
 .mot .l b{position:absolute;background-image:url(police.png);background-repeat:no-repeat}
@@ -141,7 +142,7 @@ body{overflow:hidden;background:#000;height:100vh;height:100dvh}
 <div id="joy" aria-label="Joystick"><div id="base"><img src="%E2%80%8Bhud/joystick_base.png" alt=""><img id="knob" src="%E2%80%8Bhud/joystick_poignee.png" alt=""></div></div>
 <button class="tactile" id="bSaut" aria-label="Sauter"><img src="%E2%80%8Bhud/btn_sauter.png" alt=""></button>
 <button class="tactile" id="bCourir" aria-label="Courir"><img src="%E2%80%8Bhud/btn_courir.png" alt=""></button>
-<button id="bSuper" aria-label="Super course ×10 (test), touche R"><img src="%E2%80%8Bhud/btn_courir.png" alt=""><b>×10</b></button>
+<button class="tactile" id="bSuper" aria-label="Super course ×10 (test), touche R"><img src="%E2%80%8Bhud/btn_courir.png" alt=""><b>×10</b></button>
 <button class="tactile off" id="bInter" aria-label="Interagir"><img src="%E2%80%8Bhud/btn_interagir.png" alt=""></button>
 <button class="tactile off" id="bAtt" aria-label="Attaquer"><img src="%E2%80%8Bhud/btn_attaquer.png" alt=""></button>
 <button class="tactile off" id="bUse" aria-label="Utiliser"><img src="%E2%80%8Bhud/btn_utiliser.png" alt=""></button>
@@ -293,6 +294,7 @@ function paginer(texte,zone){
 // repliques : textes successifs ; choix : [{texte,action}] proposés sur la dernière bulle (facultatif).
 // La bulle est chargée et décodée dès le lancement, puis réutilisée : elle s’affiche sans attendre.
 const BULLE=new Image();BULLE.alt='';BULLE.src='%E2%80%8Bhud/bulle.png';BULLE.decode?.().catch(()=>{});
+const PRELOAD_HUD=['inventaire','menu_pause','onglet_sac','onglet_carte','onglet_quetes'].map(n=>{const i=new Image();i.src=`%E2%80%8Bhud/${n}.png`;i.decode?.().catch(()=>{});return i});
 function ouvrirDialogue(repliques,choix=[]){
  $('voile').className='dial';$('hud').classList.add('dialogue');
  $('voile').innerHTML='<div id="bulle" role="dialog" aria-label="Dialogue"><div id="texte" aria-live="polite"></div><span id="suite" hidden></span><div id="choix" hidden></div></div>';
@@ -409,7 +411,8 @@ function dessineInventaire(){
  const o=onglet==='sac'&&choisi;
  h+=`<div class="detail">${o?`<img src="${o.image}" alt=""><div><b>${o.nom}</b><span>${o.texte}</span></div>`:''}</div>`;
  h+=btn('use','Utiliser',zone(1163,752,200,100),'',o?'':'disabled')+btn('sup','Supprimer',zone(1386,750,220,102),'',o&&!o.billet?'':'disabled');
- $('voile').innerHTML=h+'</div>';ecrirePolice($('solde').appendChild(document.createElement('span')),argent+' DA');
+ const texteSolde=argent+' DA';
+ $('voile').innerHTML=h+'</div>';$('solde').style.fontSize=Math.min(1.6,10/Math.max(1,largeurTexte(texteSolde)))+'cqw';ecrirePolice($('solde').appendChild(document.createElement('span')),texteSolde);
  for(const b of $('inv').querySelectorAll('button'))b.onclick=()=>{
   const c=b.classList;
   if(c.contains('x'))return retour();
