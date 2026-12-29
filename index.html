@@ -90,7 +90,7 @@ body{overflow:hidden;background:#000;height:100vh;height:100dvh}
 #hud.fige *{animation-play-state:paused}#hud.fige #voile,#hud.fige #menu{animation-play-state:running}
 @keyframes ouvre{from{transform:scale(.8);opacity:0}}@keyframes fondu{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#menu,#voile.pause{animation:none}}
-/* Bulle de dialogue officielle (%E2%80%8Bhud/bulle.png) */
+/* Bulle de dialogue officielle (%E2%80%8Bhud/bulle.webp) */
 #voile.dial{background:none;align-items:flex-end;padding-bottom:var(--h);box-sizing:border-box;cursor:pointer}
 #voile,#voile *{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #bulle:focus,#voile:focus{outline:0}
@@ -111,7 +111,7 @@ body{overflow:hidden;background:#000;height:100vh;height:100dvh}
 #hud #inv #solde>img{width:auto;height:72%}
 .mot{display:inline-block;white-space:nowrap}
 .mot .l{display:inline-block;position:relative;height:1.55em;vertical-align:top;font-style:normal;visibility:visible}
-.mot .l b{position:absolute;background-image:url(police.png);background-repeat:no-repeat}
+.mot .l b{position:absolute;background-image:url(police.webp);background-repeat:no-repeat}
 #texte{display:flex;justify-content:center;text-align:center;word-spacing:.15em;line-height:1.55em}
 #texte>span{display:block;width:100%}
 /* Tiret doré devant chaque choix */
@@ -130,22 +130,22 @@ body{overflow:hidden;background:#000;height:100vh;height:100dvh}
 </style></head><body>
 <div id="game"><canvas id="c" width="1280" height="720" aria-label="Jeu Kaby-Bot"></canvas>
 <div id="hud">
-<div id="etat"><img src="%E2%80%8Bhud/cadre_meteo.png" alt="Santé et endurance">
+<div id="etat"><img src="%E2%80%8Bhud/cadre_meteo.webp" alt="Santé et endurance">
 <div id="meteo" role="button" tabindex="0"><svg viewBox="0 0 64 44" aria-hidden="true"></svg><b></b></div>
-<div class="jauge" id="vie" role="meter" aria-label="Santé"><img src="%E2%80%8Bhud/remplissage_sante.png" alt=""></div>
+<div class="jauge" id="vie" role="meter" aria-label="Santé"><img src="%E2%80%8Bhud/remplissage_sante.webp" alt=""></div>
 <div id="argent"></div>
-<div class="jauge" id="souffle" role="meter" aria-label="Endurance"><img src="%E2%80%8Bhud/remplissage_endurance.png" alt=""></div></div>
-<button id="bInv" aria-label="Inventaire"><img src="%E2%80%8Bhud/btn_inventaire.png" alt=""></button>
-<button id="bCarte" aria-label="Carte"><img src="%E2%80%8Bhud/btn_carte.png" alt=""></button>
-<div id="horloge"><img src="%E2%80%8Bhud/horloge.png" alt=""><span id="heure">--:--</span></div>
-<button id="bPause" aria-label="Pause"><img src="%E2%80%8Bhud/btn_pause.png" alt=""></button>
-<div id="joy" aria-label="Joystick"><div id="base"><img src="%E2%80%8Bhud/joystick_base.png" alt=""><img id="knob" src="%E2%80%8Bhud/joystick_poignee.png" alt=""></div></div>
-<button class="tactile" id="bSaut" aria-label="Sauter"><img src="%E2%80%8Bhud/btn_sauter.png" alt=""></button>
-<button class="tactile" id="bCourir" aria-label="Courir"><img src="%E2%80%8Bhud/btn_courir.png" alt=""></button>
-<button class="tactile" id="bSuper" aria-label="Super course ×10 (test), touche R"><img src="%E2%80%8Bhud/btn_courir.png" alt=""><b>×10</b></button>
-<button class="tactile off" id="bInter" aria-label="Interagir"><img src="%E2%80%8Bhud/btn_interagir.png" alt=""></button>
-<button class="tactile off" id="bAtt" aria-label="Attaquer"><img src="%E2%80%8Bhud/btn_attaquer.png" alt=""></button>
-<button class="tactile off" id="bUse" aria-label="Utiliser"><img src="%E2%80%8Bhud/btn_utiliser.png" alt=""></button>
+<div class="jauge" id="souffle" role="meter" aria-label="Endurance"><img src="%E2%80%8Bhud/remplissage_endurance.webp" alt=""></div></div>
+<button id="bInv" aria-label="Inventaire"><img src="%E2%80%8Bhud/btn_inventaire.webp" alt=""></button>
+<button id="bCarte" aria-label="Carte"><img src="%E2%80%8Bhud/btn_carte.webp" alt=""></button>
+<div id="horloge"><img src="%E2%80%8Bhud/horloge.webp" alt=""><span id="heure">--:--</span></div>
+<button id="bPause" aria-label="Pause"><img src="%E2%80%8Bhud/btn_pause.webp" alt=""></button>
+<div id="joy" aria-label="Joystick"><div id="base"><img src="%E2%80%8Bhud/joystick_base.webp" alt=""><img id="knob" src="%E2%80%8Bhud/joystick_poignee.webp" alt=""></div></div>
+<button class="tactile" id="bSaut" aria-label="Sauter"><img src="%E2%80%8Bhud/btn_sauter.webp" alt=""></button>
+<button class="tactile" id="bCourir" aria-label="Courir"><img src="%E2%80%8Bhud/btn_courir.webp" alt=""></button>
+<button class="tactile" id="bSuper" aria-label="Super course ×10 (test), touche R"><img src="%E2%80%8Bhud/btn_courir.webp" alt=""><b>×10</b></button>
+<button class="tactile off" id="bInter" aria-label="Interagir"><img src="%E2%80%8Bhud/btn_interagir.webp" alt=""></button>
+<button class="tactile off" id="bAtt" aria-label="Attaquer"><img src="%E2%80%8Bhud/btn_attaquer.webp" alt=""></button>
+<button class="tactile off" id="bUse" aria-label="Utiliser"><img src="%E2%80%8Bhud/btn_utiliser.webp" alt=""></button>
 <div id="msg" hidden></div><div id="voile" hidden></div>
 </div>
 </div>
@@ -161,7 +161,7 @@ const SCENE='Akbou'; // nom de la scène actuelle
 // 5. LOI STRICTE DES TAILLES : tous les personnages et animaux sont à l’échelle les uns des autres, partout (dehors, dedans,
 //    dans les véhicules). Référence : le héros (environ 210 px debout). Un passager a la tête aussi grande qu’un piéton.
 let g=document.getElementById('c').getContext('2d');const I={},K={};
-for(const n of 'far start module end lamp foreground idle walk_sheet run_sheet walk_sheet_blink run_sheet_blink idle_sheet rest_sheet idle_sheet_tired walk_sheet_tired run_sheet_tired idle_sheet_blink crouchwalk_sheet crouchwalk_sheet_blink jump1 jump2 jump3 crouch land ladder climb_sheet house_closed house_open house_in fire smoke idle_body idle_head bidon_jaune plaque far_night gare j9 chauffeur chien taverne taverne_ferme taverne_in'.split(' ')){I[n]=new Image();I[n].src=n+'.png'}
+for(const n of 'far start module end lamp foreground idle walk_sheet run_sheet walk_sheet_blink idle_sheet rest_sheet idle_sheet_tired walk_sheet_tired idle_sheet_blink crouchwalk_sheet crouchwalk_sheet_blink jump1 jump2 jump3 crouch land ladder climb_sheet house_closed house_open house_in fire smoke idle_body idle_head bidon_jaune plaque far_night gare j9 chauffeur chien taverne taverne_ferme taverne_in'.split(' ')){I[n]=new Image();I[n].src=n+'.webp'}I.run_sheet_blink=I.run_sheet_tired=I.run_sheet;
 // ───── Régions du monde : Akbou (départ) et Riquet (on y va en J9) ─────
 let region='akbou';
 const enRiquet=()=>region==='riquet',RW=1280*3,BUSR=30; // largeur de Riquet, position du J9
@@ -177,7 +177,7 @@ function dessineRiquet(){
 const M={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',ShiftLeft:'run',ShiftRight:'run',Space:'jump',KeyR:'super'};
 const L=15357;
 // Gare routière d'Akbou, prolongement après l'ancien décor. FIN = nouvelle extrémité du niveau.
-// gare.png et j9.png viennent de la même illustration (1774×887), affichée à l'échelle GK.
+// gare.webp et j9.webp viennent de la même illustration (1774×887), affichée à l'échelle GK.
 const FIN=L+1520,GK=.72,ST={x:L-60,y:602-812*GK,w:1774*GK,h:887*GK};
 const stX=ix=>ST.x+ix*GK,stY=iy=>ST.y+iy*GK;
 // Minibus J9 : découpé de l’illustration de référence, avant vers la droite, sans chauffeur. Le héros passe devant (aucune collision).
@@ -242,9 +242,9 @@ function dessineBus(){
 // ───── Dialogues : bulle officielle et effet machine à écrire ─────
 const VITESSE_TEXTE=40; // millisecondes par caractère (35 à 45)
 let dial=null,sonSaisie=true,audio=null;
-// ───── Police officielle des dialogues (police.png) : tout texte de dialogue passe par ici ─────
+// ───── Police officielle des dialogues (police.webp) : tout texte de dialogue passe par ici ─────
 // Majuscules et minuscules viennent de deux PNG, sans accents : les accents sont composés avec son apostrophe et sa virgule.
-const POLICE={"W":2048,"H":825,"cap":126,"g":{"A":[0,0,120,126,-125],"B":[124,0,97,126,-126],"C":[225,0,92,127,-126],"D":[321,0,103,125,-125],"E":[428,0,81,124,-124],"F":[513,0,80,126,-126],"G":[597,0,99,126,-125],"H":[700,0,95,126,-126],"I":[799,0,48,123,-124],"J":[851,0,87,127,-125],"K":[942,0,99,125,-125],"L":[1045,0,86,125,-125],"M":[1135,0,145,125,-125],"N":[1284,0,99,121,-121],"O":[1387,0,106,119,-118],"P":[1497,0,89,121,-122],"Q":[1590,0,108,125,-119],"R":[1702,0,97,121,-122],"S":[1803,0,85,120,-120],"T":[1892,0,90,119,-119],"U":[0,131,94,119,-118],"V":[98,131,100,117,-118],"W":[202,131,127,119,-119],"X":[333,131,100,121,-119],"Y":[437,131,96,121,-121],"Z":[537,131,92,122,-123],"0":[633,131,110,129,-132],"1":[747,131,63,128,-132],"2":[814,131,101,129,-132],"3":[919,131,99,132,-132],"4":[1022,131,107,126,-126],"5":[1133,131,99,132,-132],"6":[1236,131,102,130,-130],"7":[1342,131,92,131,-130],"8":[1438,131,102,132,-132],"9":[1544,131,97,132,-132],".":[1645,131,41,41,-41],",":[1690,131,42,59,-40],";":[1736,131,41,101,-81],":":[1781,131,41,94,-81],"!":[1826,131,41,115,-102],"?":[1871,131,76,115,-102],"¿":[1951,131,84,118,-100],"¡":[0,267,38,114,-100],"“":[42,267,74,56,-100],"”":[120,267,70,56,-101],"'":[194,267,32,52,-100],"‘":[230,267,31,51,-100],"(":[265,267,49,128,-103],")":[318,267,49,128,-103],"[":[371,267,48,120,-102],"]":[423,267,47,120,-102],"}":[474,267,61,122,-102],"@":[539,267,111,116,-108],"#":[654,267,92,105,-105],"$":[750,267,78,130,-117],"%":[832,267,102,105,-105],"&":[938,267,97,106,-105],"*":[1039,267,61,62,-104],"+":[1104,267,73,80,-89],"−":[1181,267,56,29,-64],"×":[1241,267,65,69,-86],"÷":[1310,267,73,85,-93],"=":[1387,267,61,54,-79],"≠":[1452,267,68,91,-97],"<":[1524,267,70,86,-94],">":[1598,267,70,86,-94],"≤":[1672,267,69,89,-96],"≥":[1745,267,69,88,-95],"€":[1818,267,98,112,-111],"£":[1920,267,87,111,-111],"¥":[0,401,95,113,-110],"™":[99,401,74,44,-97],"®":[177,401,78,78,-101],"©":[259,401,86,85,-102],"←":[349,401,90,84,-100],"→":[443,401,84,84,-100],"↑":[531,401,72,97,-110],"↓":[607,401,74,96,-109],"«":[685,401,73,70,-94],"»":[762,401,74,71,-95],"/":[840,401,76,105,-118],"\\":[920,401,74,105,-118],"-":[998,401,66,29,-70],"_":[1068,401,70,29,-47],"…":[1142,401,122,40,-65],"~":[1268,401,102,47,-81],"★":[1374,401,100,99,-100],"♥":[1478,401,94,87,-89],"✓":[1576,401,117,101,-105],"✕":[1697,401,91,93,-100],"a":[0,518,101,98,-98],"b":[105,518,92,139,-137],"c":[201,518,84,96,-96],"d":[289,518,95,136,-138],"e":[388,518,79,97,-100],"f":[471,518,80,146,-137],"g":[555,518,92,130,-95],"h":[651,518,85,131,-130],"i":[740,518,46,126,-125],"j":[790,518,80,164,-129],"k":[874,518,86,132,-133],"l":[964,518,56,132,-134],"m":[1024,518,128,99,-98],"n":[1156,518,90,96,-95],"o":[1250,518,90,96,-96],"p":[1344,518,91,133,-98],"q":[1439,518,88,137,-101],"r":[1531,518,70,93,-98],"s":[1605,518,72,100,-98],"t":[1681,518,71,116,-114],"u":[1756,518,91,96,-96],"v":[1851,518,83,94,-95],"w":[0,686,113,95,-95],"x":[117,686,81,96,-96],"y":[202,686,89,139,-97],"z":[295,686,81,96,-97]}},imgPolice=new Image();imgPolice.src='police.png';
+const POLICE={"W":2048,"H":825,"cap":126,"g":{"A":[0,0,120,126,-125],"B":[124,0,97,126,-126],"C":[225,0,92,127,-126],"D":[321,0,103,125,-125],"E":[428,0,81,124,-124],"F":[513,0,80,126,-126],"G":[597,0,99,126,-125],"H":[700,0,95,126,-126],"I":[799,0,48,123,-124],"J":[851,0,87,127,-125],"K":[942,0,99,125,-125],"L":[1045,0,86,125,-125],"M":[1135,0,145,125,-125],"N":[1284,0,99,121,-121],"O":[1387,0,106,119,-118],"P":[1497,0,89,121,-122],"Q":[1590,0,108,125,-119],"R":[1702,0,97,121,-122],"S":[1803,0,85,120,-120],"T":[1892,0,90,119,-119],"U":[0,131,94,119,-118],"V":[98,131,100,117,-118],"W":[202,131,127,119,-119],"X":[333,131,100,121,-119],"Y":[437,131,96,121,-121],"Z":[537,131,92,122,-123],"0":[633,131,110,129,-132],"1":[747,131,63,128,-132],"2":[814,131,101,129,-132],"3":[919,131,99,132,-132],"4":[1022,131,107,126,-126],"5":[1133,131,99,132,-132],"6":[1236,131,102,130,-130],"7":[1342,131,92,131,-130],"8":[1438,131,102,132,-132],"9":[1544,131,97,132,-132],".":[1645,131,41,41,-41],",":[1690,131,42,59,-40],";":[1736,131,41,101,-81],":":[1781,131,41,94,-81],"!":[1826,131,41,115,-102],"?":[1871,131,76,115,-102],"¿":[1951,131,84,118,-100],"¡":[0,267,38,114,-100],"“":[42,267,74,56,-100],"”":[120,267,70,56,-101],"'":[194,267,32,52,-100],"‘":[230,267,31,51,-100],"(":[265,267,49,128,-103],")":[318,267,49,128,-103],"[":[371,267,48,120,-102],"]":[423,267,47,120,-102],"}":[474,267,61,122,-102],"@":[539,267,111,116,-108],"#":[654,267,92,105,-105],"$":[750,267,78,130,-117],"%":[832,267,102,105,-105],"&":[938,267,97,106,-105],"*":[1039,267,61,62,-104],"+":[1104,267,73,80,-89],"−":[1181,267,56,29,-64],"×":[1241,267,65,69,-86],"÷":[1310,267,73,85,-93],"=":[1387,267,61,54,-79],"≠":[1452,267,68,91,-97],"<":[1524,267,70,86,-94],">":[1598,267,70,86,-94],"≤":[1672,267,69,89,-96],"≥":[1745,267,69,88,-95],"€":[1818,267,98,112,-111],"£":[1920,267,87,111,-111],"¥":[0,401,95,113,-110],"™":[99,401,74,44,-97],"®":[177,401,78,78,-101],"©":[259,401,86,85,-102],"←":[349,401,90,84,-100],"→":[443,401,84,84,-100],"↑":[531,401,72,97,-110],"↓":[607,401,74,96,-109],"«":[685,401,73,70,-94],"»":[762,401,74,71,-95],"/":[840,401,76,105,-118],"\\":[920,401,74,105,-118],"-":[998,401,66,29,-70],"_":[1068,401,70,29,-47],"…":[1142,401,122,40,-65],"~":[1268,401,102,47,-81],"★":[1374,401,100,99,-100],"♥":[1478,401,94,87,-89],"✓":[1576,401,117,101,-105],"✕":[1697,401,91,93,-100],"a":[0,518,101,98,-98],"b":[105,518,92,139,-137],"c":[201,518,84,96,-96],"d":[289,518,95,136,-138],"e":[388,518,79,97,-100],"f":[471,518,80,146,-137],"g":[555,518,92,130,-95],"h":[651,518,85,131,-130],"i":[740,518,46,126,-125],"j":[790,518,80,164,-129],"k":[874,518,86,132,-133],"l":[964,518,56,132,-134],"m":[1024,518,128,99,-98],"n":[1156,518,90,96,-95],"o":[1250,518,90,96,-96],"p":[1344,518,91,133,-98],"q":[1439,518,88,137,-101],"r":[1531,518,70,93,-98],"s":[1605,518,72,100,-98],"t":[1681,518,71,116,-114],"u":[1756,518,91,96,-96],"v":[1851,518,83,94,-95],"w":[0,686,113,95,-95],"x":[117,686,81,96,-96],"y":[202,686,89,139,-97],"z":[295,686,81,96,-97]}},imgPolice=new Image();imgPolice.src='police.webp';
 const ACCENTS={'\u0301':[35,'haut'],'\u0300':[-35,'haut'],'\u0302':[90,'haut'],'\u0308':[90,'haut'],'\u0327':[0,'bas']};
 function glyphe(ch){
  if(ch==='’')ch="'";if(ch==='-'||ch==='–'||ch==='—')ch='-';
@@ -293,8 +293,8 @@ function paginer(texte,zone){
  pages.push({t:page,taille:zone.style.fontSize});return pages}
 // repliques : textes successifs ; choix : [{texte,action}] proposés sur la dernière bulle (facultatif).
 // La bulle est chargée et décodée dès le lancement, puis réutilisée : elle s’affiche sans attendre.
-const BULLE=new Image();BULLE.alt='';BULLE.src='%E2%80%8Bhud/bulle.png';BULLE.decode?.().catch(()=>{});
-const PRELOAD_HUD=['inventaire','menu_pause','onglet_sac','onglet_carte','onglet_quetes'].map(n=>{const i=new Image();i.src=`%E2%80%8Bhud/${n}.png`;i.decode?.().catch(()=>{});return i});
+const BULLE=new Image();BULLE.alt='';BULLE.src='%E2%80%8Bhud/bulle.webp';BULLE.decode?.().catch(()=>{});
+const PRELOAD_HUD=['inventaire','menu_pause','onglet_sac','onglet_carte','onglet_quetes'].map(n=>{const i=new Image();i.src=`%E2%80%8Bhud/${n}.webp`;i.decode?.().catch(()=>{});return i});
 function ouvrirDialogue(repliques,choix=[]){
  $('voile').className='dial';$('hud').classList.add('dialogue');
  $('voile').innerHTML='<div id="bulle" role="dialog" aria-label="Dialogue"><div id="texte" aria-live="polite"></div><span id="suite" hidden></span><div id="choix" hidden></div></div>';
@@ -391,12 +391,12 @@ addEventListener('pointerdown',e=>glisse=[e.clientX,e.clientY],true);
 addEventListener('pointerup',e=>{if(!glisse)return;const d=matchMedia('(orientation:portrait)').matches?glisse[0]-e.clientX:e.clientY-glisse[1];glisse=null;if(Math.abs(d)>30)defiler(d<0?1:-1)},true);
 function dessineInventaire(){
  const btn=(cls,nom,st,dedans='',etat='')=>`<button class="${cls}" aria-label="${nom}" style="${st}" ${etat}>${dedans}</button>`;
- let h='<div id="inv" role="dialog" aria-label="Inventaire"><img src="%E2%80%8Bhud/inventaire.png" alt="">';
+ let h='<div id="inv" role="dialog" aria-label="Inventaire"><img src="%E2%80%8Bhud/inventaire.webp" alt="">';
  h+=btn('x','Fermer',zone(1516,42,128,118));
  [['sac','Sac',449,235],['carte','Carte',687,219],['quetes','Quêtes',912,207]].forEach(([id,nom,px,w])=>
-  h+=btn('tab'+(onglet===id?' actif':''),nom,zone(px,124,w,100),onglet===id?`<img src="%E2%80%8Bhud/onglet_${id}.png" alt="">`:'',`data-tab="${id}" aria-pressed="${onglet===id}"`));
- h+=`<div class="barre" style="top:75.8%"><img src="%E2%80%8Bhud/remplissage_sante.png" alt="Santé" style="clip-path:inset(0 ${100-health}% 0 0 round 99px)"></div>`;
- h+=`<div class="barre" style="top:84%"><img src="%E2%80%8Bhud/remplissage_endurance.png" alt="Endurance" style="clip-path:inset(0 ${100-stamina}% 0 0 round 99px)"></div>`;
+  h+=btn('tab'+(onglet===id?' actif':''),nom,zone(px,124,w,100),onglet===id?`<img src="%E2%80%8Bhud/onglet_${id}.webp" alt="">`:'',`data-tab="${id}" aria-pressed="${onglet===id}"`));
+ h+=`<div class="barre" style="top:75.8%"><img src="%E2%80%8Bhud/remplissage_sante.webp" alt="Santé" style="clip-path:inset(0 ${100-health}% 0 0 round 99px)"></div>`;
+ h+=`<div class="barre" style="top:84%"><img src="%E2%80%8Bhud/remplissage_endurance.webp" alt="Endurance" style="clip-path:inset(0 ${100-stamina}% 0 0 round 99px)"></div>`;
  if(onglet==='sac'){
   for(let i=0;i<18;i++){const o=sac()[page*6+i];
    h+=btn('case'+(o&&o===choisi?' on':''),o?o.nom:'Case vide',zone([452,640,824,1002,1185,1364][i%6],[250,400,547][i/6|0],160,132),
@@ -441,7 +441,7 @@ function appliquer(e){
 let DEPART; // état du début de partie, mémorisé avant la première image
 const lire=n=>{try{const v=JSON.parse(localStorage.getItem(CLE+n));return v&&v.etat?v:null}catch(_){return null}};
 function dessinePause(){
- sous=false;$('voile').innerHTML='<div id="menu" role="dialog" aria-label="Menu pause"><img src="%E2%80%8Bhud/menu_pause.png" alt=""><button data-a="reprendre" aria-label="Reprendre" style="left:17.64%;top:15.46%;width:63.69%;height:11.84%"></button><button data-a="nouvelle" aria-label="Nouvelle partie" style="left:17.64%;top:27.74%;width:63.69%;height:11.84%"></button><button data-a="charger" aria-label="Charger" style="left:17.64%;top:39.80%;width:63.69%;height:11.51%"></button><button data-a="sauver" aria-label="Sauvegarder" style="left:17.64%;top:51.54%;width:63.69%;height:11.07%"></button><button data-a="reglages" aria-label="Paramètres" style="left:17.64%;top:62.72%;width:63.69%;height:10.31%"></button><button data-a="propos" aria-label="À propos" style="left:17.64%;top:73.14%;width:63.69%;height:10.09%"></button><button data-a="don" aria-label="Don" style="left:17.64%;top:83.33%;width:63.69%;height:10.09%"></button><button data-a="x" aria-label="Fermer" style="border-radius:50%;left:86.71%;top:4.50%;width:13.29%;height:12.50%"></button></div>';
+ sous=false;$('voile').innerHTML='<div id="menu" role="dialog" aria-label="Menu pause"><img src="%E2%80%8Bhud/menu_pause.webp" alt=""><button data-a="reprendre" aria-label="Reprendre" style="left:17.64%;top:15.46%;width:63.69%;height:11.84%"></button><button data-a="nouvelle" aria-label="Nouvelle partie" style="left:17.64%;top:27.74%;width:63.69%;height:11.84%"></button><button data-a="charger" aria-label="Charger" style="left:17.64%;top:39.80%;width:63.69%;height:11.51%"></button><button data-a="sauver" aria-label="Sauvegarder" style="left:17.64%;top:51.54%;width:63.69%;height:11.07%"></button><button data-a="reglages" aria-label="Paramètres" style="left:17.64%;top:62.72%;width:63.69%;height:10.31%"></button><button data-a="propos" aria-label="À propos" style="left:17.64%;top:73.14%;width:63.69%;height:10.09%"></button><button data-a="don" aria-label="Don" style="left:17.64%;top:83.33%;width:63.69%;height:10.09%"></button><button data-a="x" aria-label="Fermer" style="border-radius:50%;left:86.71%;top:4.50%;width:13.29%;height:12.50%"></button></div>';
  for(const b of $('menu').querySelectorAll('button'))b.onclick=()=>ACTIONS[b.dataset.a]();
  $('menu').querySelector('button').focus({preventScroll:true})}
 // Page secondaire : liste de [libellé, action, désactivé] suivie d'un bouton Retour.
