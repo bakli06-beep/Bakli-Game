@@ -161,7 +161,7 @@ const SCENE='Akbou'; // nom de la scène actuelle
 // 5. LOI STRICTE DES TAILLES : tous les personnages et animaux sont à l’échelle les uns des autres, partout (dehors, dedans,
 //    dans les véhicules). Référence : le héros (environ 210 px debout). Un passager a la tête aussi grande qu’un piéton.
 let g=document.getElementById('c').getContext('2d');const I={},K={};
-for(const n of 'far start module end lamp foreground idle walk_sheet run_sheet walk_sheet_blink idle_sheet rest_sheet idle_sheet_tired walk_sheet_tired idle_sheet_blink crouchwalk_sheet crouchwalk_sheet_blink jump1 jump2 jump3 crouch land ladder climb_sheet house_closed house_open house_in fire smoke idle_body idle_head bidon_jaune plaque far_night gare j9 chauffeur chien taverne taverne_ferme taverne_in'.split(' ')){I[n]=new Image();I[n].src=n+'.webp'}I.run_sheet_blink=I.run_sheet_tired=I.run_sheet;
+for(const n of 'far start module end lamp foreground idle walk_sheet run_sheet walk_sheet_blink idle_sheet rest_sheet idle_sheet_tired walk_sheet_tired idle_sheet_blink crouchwalk_sheet crouchwalk_sheet_blink jump1 jump2 jump3 crouch land ladder climb_sheet house_closed house_open house_in fire smoke idle_body idle_head bidon_jaune plaque far_night gare j9 chauffeur chien taverne taverne_ferme taverne_in cafe cafe_in'.split(' ')){I[n]=new Image();I[n].src=n+'.webp'}I.run_sheet_blink=I.run_sheet_tired=I.run_sheet;
 // ───── Régions du monde : Akbou (départ) et Riquet (on y va en J9) ─────
 let region='akbou';
 const enRiquet=()=>region==='riquet',RW=1280*3,BUSR=30; // largeur de Riquet, position du J9
@@ -184,14 +184,18 @@ const stX=ix=>ST.x+ix*GK,stY=iy=>ST.y+iy*GK;
 const J9={x:stX(1059)-741*GK*1.15/2,y:stY(797)-366*GK*1.15,w:741*GK*1.15,h:366*GK*1.15},J9C=J9.x+J9.w/2;
 // Taverne, juste avant la gare routière. Intérieur : image 2172×724 agrandie 1,15 fois.
 const TAV={x:L-90-594,y:55,w:614,h:541},TDOOR=TAV.x+355,TW=2498,TSORTIE=284;
+// Cafeteria de la Paix, placée juste après la première maison (et après la plaque Akbou sans déplacer ni supprimer aucun élément existant).
+// cafe.webp (1024×284) et cafe_in.webp (987×203), mis à l’échelle de Charbob et des bâtiments existants.
+const CAFE_K=1.55,CAFE={x:1930,y:600-Math.round(284*1.55),w:Math.round(1024*1.55),h:Math.round(284*1.55)};
+const CDOOR=CAFE.x+Math.round(496*CAFE_K),CIK=2.15,CW=Math.round(987*CIK),CH_IN=Math.round(203*CIK),CY_IN=590-Math.round(194*CIK),CSORTIE=260;
 let lieu='maison'; // lieu visité quand inside est vrai
 const taverneOuverte=()=>obscurite()>=.5; // ouverte la nuit, fermée le jour
-const enTaverne=()=>inside&&lieu==='taverne',largeur=()=>lieu==='taverne'?TW:IW;
+const enTaverne=()=>inside&&lieu==='taverne',enCafe=()=>inside&&lieu==='cafe',largeur=()=>lieu==='taverne'?TW:lieu==='cafe'?CW:IW;
 // Maison kabyle : position de la porte ; inside = le joueur est à l'intérieur.
 const DOOR=559,LADDER=1400,IW=1919;
 let inside=false,upWas=false,doorOpen=false,tap=false,entree=0;
 // Règle des portes (tout le jeu) : fermée tant que le joueur ne l'ouvre pas avec Interagir.
-const nearDoor=()=>!enRiquet()&&y>=590&&!climbing&&(inside?(lieu==='taverne'?Math.abs(x-TSORTIE)<90:x<330):Math.abs(x-DOOR)<70||Math.abs(x-TDOOR)<75);
+const nearDoor=()=>!enRiquet()&&y>=590&&!climbing&&(inside?(lieu==='taverne'?Math.abs(x-TSORTIE)<90:x<330):Math.abs(x-DOOR)<70||Math.abs(x-TDOOR)<75||Math.abs(x-CDOOR)<80);
 const doorBox=()=>inside?[88*IW/1476-cam,92+112*1.3,117*IW/1476,273*1.3]:[100-cam+330*1.15,53+235*1.15,161,241.5];
 let climbing=false,ct=0,x=420,y=590,vx=0,vy=0,face=1,land=0,cam=0,off=0,t=0,last,held=false,stamina=100,health=100,tired=false,rest=0,phase=0,souffle=0,pose=0,br=0;
 onkeydown=e=>{if(M[e.code]){K[M[e.code]]=true;e.preventDefault()}};
@@ -404,8 +408,8 @@ function dessineInventaire(){
   h+=btn('haut','Page précédente',zone(1540,240,56,56))+btn('bas','Page suivante',zone(1540,612,56,58));
  }else if(onglet==='carte'&&enRiquet()){
   h+=`<div class="page"><h2>Carte – Riquet</h2><div class="plan"><span style="left:8%">🚌</span><span style="left:${3+94*x/RW}%;bottom:4cqw">📍 Charbob</span></div></div>`;
- }else if(onglet==='carte'){const pos=v=>(3+94*v/FIN)+'%',ici=inside?(lieu==='taverne'?TDOOR:DOOR):x;
-  h+=`<div class="page"><h2>Carte – ${SCENE}</h2><div class="plan"><span style="left:${pos(DOOR)}">🏠</span><span style="left:${pos(LADDER+350)}">🪜</span><span style="left:${pos(TDOOR)}">🍺</span><span style="left:${pos(ST.x+ST.w/2)}">🚌</span><span style="left:${pos(ici)};bottom:4cqw">📍 ${inside?(lieu==='taverne'?'Dans la taverne':'Dans la maison'):'Charbob'}</span></div></div>`;
+ }else if(onglet==='carte'){const pos=v=>(3+94*v/FIN)+'%',ici=inside?(lieu==='taverne'?TDOOR:lieu==='cafe'?CDOOR:DOOR):x;
+  h+=`<div class="page"><h2>Carte – ${SCENE}</h2><div class="plan"><span style="left:${pos(DOOR)}">🏠</span><span style="left:${pos(LADDER+350)}">🪜</span><span style="left:${pos(CDOOR)}">☕</span><span style="left:${pos(TDOOR)}">🍺</span><span style="left:${pos(ST.x+ST.w/2)}">🚌</span><span style="left:${pos(ici)};bottom:4cqw">📍 ${inside?(lieu==='taverne'?'Dans la taverne':lieu==='cafe'?'Dans la Cafeteria de la Paix':'Dans la maison'):'Charbob'}</span></div></div>`;
  }else if(onglet==='quetes')h+='<div class="page"><h2>Quêtes</h2><p>Aucune quête pour le moment.</p></div>';
  h+=`<div id="solde" style="${zone(100,589,314,102)}"><img src="${LIASSE}" alt=""></div>`; // argent disponible, à la place du niveau
  const o=onglet==='sac'&&choisi;
@@ -565,7 +569,7 @@ function obscurite(){const h=heureJeu,c=v=>Math.max(0,Math.min(1,v));
  return h<12?c(6.5-h):c(h-17.5)}
 const toward=(a,b,s)=>a<b?Math.min(a+s,b):Math.max(a-s,b);
 // Murs de chaque lieu, en [début, fin] : ajouter une ligne pour tout nouveau mur ; le joueur s'arrête à sa limite.
-const MURS={dehors:[[-100,0],[FIN,FIN+100]],maison:[[0,108],[1824,IW]],taverne:[[0,70],[2410,TW]]},DEMI=52; // DEMI : demi-largeur du corps
+const MURS={dehors:[[-100,0],[FIN,FIN+100]],maison:[[0,108],[1824,IW]],taverne:[[0,70],[2410,TW]],cafe:[[0,70],[CW-70,CW]]},DEMI=52; // DEMI : demi-largeur du corps
 const murs=()=>enRiquet()?[[-200,0],[RW,RW+200]]:MURS[inside?lieu:'dehors'];
 const contreMur=sens=>sens!==0&&murs().some(([a,b])=>x+sens*2+DEMI>a&&x+sens*2-DEMI<b);
 // Petites animations au repos, tirées au hasard : regarder en haut, en bas, ou derrière soi.
@@ -591,17 +595,26 @@ function lumieres(now){
  if(enTaverne()){const k=1.15;
   for(const [a,b] of [[72,390],[700,300],[1035,270],[1640,300],[1465,487],[1806,487]])add('lanterne',a*k-cam,b*k-98,b>450?200:340);
   add('feu',1958*k-cam,510*k-98,330*(1+2*(v-1)))}
+ else if(enCafe()){
+  for(const [a,b] of [[47,53],[823,54],[965,69]])add('lanterne',a*CIK-cam,b*CIK+CY_IN,220);
+  for(const [a,b] of [[286,41],[452,37],[676,34],[757,40]])add('lanterne',a*CIK-cam,b*CIK+CY_IN,320)}
  else if(inside){const k=IW/1476;
   add('lanterne',755*k-cam,265,420);add('feu',958*k-cam,92+315*1.3,380*(1+2*(v-1)))}
  else{
   add('rue',182-cam,241,370);if(taverneOuverte())add('porte',TAV.x+355-cam,470,190);
   if(taverneOuverte())for(const [a,b] of [[220,341],[460,341]])add('lanterne',TAV.x+a-cam,b,160);if(taverneOuverte())add('fenetre',TAV.x+123-cam,375,110);add('rue',FIN-339+172-cam,246,370);
   for(const [a,b] of [[137,215],[430,345],[868,345],[1503,345],[1612,468],[573,155],[1228,155]])add('lanterne',stX(a)-cam,stY(b),110);
-  for(let j=0;j<10;j++)add('rue',368+j*1465+(j%2?373:780)-14-cam,246,370);
+  for(let j=0;j<10;j++){const lx=368+j*1465+(j%2?373:780)-14;if(lx<CAFE.x+60||lx>CAFE.x+CAFE.w-30)add('rue',lx-cam,246,370)}
+  const cx=CAFE.x-cam,CP=(a,b)=>[cx+a*CAFE_K,CAFE.y+b*CAFE_K];
+  add('rue',...CP(71,97),340);
+  for(const [a,b] of [[143,140],[170,143],[198,147],[229,150]])add('lanterne',...CP(a,b),85);
+  for(const [a,b] of [[609,166],[847,165]])add('lanterne',...CP(a,b),145);
+  add('fenetre',...CP(337,178),120);
+  if(doorOpen&&lieu==='cafe')add('porte',...CP(496,205),210);
   const hx=100-cam,P=(a,b)=>[hx+a*1.15,53+b*1.15];
   for(const a of [282,512])add('lanterne',...P(a,265),190);
   for(const a of [200,590])add('fenetre',...P(a,282),110);
-  if(doorOpen)add('porte',...P(400,350),210)}
+  if(doorOpen&&lieu==='maison')add('porte',...P(400,350),210)}
  return l}
 function carteLumiere(l){
  lg.setTransform(.5,0,0,.5,0,0);lg.globalCompositeOperation='source-over';
@@ -714,6 +727,15 @@ const VITRES={
   L_([393,336,467,336,460,351,399,351],[430,345,64,30]),L_([833,336,907,336,900,351,839,351],[870,345,64,30]),
   L_([1467,336,1541,336,1534,351,1473,351],[1504,345,64,30]),L_([1588,453,1640,453,1631,492,1599,492],[1614,473,62,66])],
  taverne_ferme:[L_([418,308,447,308,444,337,421,337],[433,325,30,32]),L_(null,[258,345,52,66]),L_(null,[537,345,52,66])],
+ cafe:[L_([57,85,83,85,80,112,59,112],[71,97,36,42]),
+  L_([138,136,149,136,149,146,138,146],[143,141,16,16]),
+  L_([164,139,175,139,175,149,164,149],[170,144,16,16]),
+  L_([192,143,203,143,203,153,192,153],[198,148,16,16]),
+  L_([223,146,234,146,234,156,223,156],[229,151,16,16]),
+  L_([408,123,422,123,422,130,408,130],[415,127,18,14]),
+  L_([535,123,549,123,549,130,535,130],[542,127,18,14]),
+  L_([603,154,615,154,615,176,603,176],[609,166,22,28]),
+  L_([841,154,853,154,853,176,841,176],[847,165,22,28])],
  house_in:[L_([737,122,772,122,771,152,739,152],[755,138,48,48])]};
 const ETEINT={};
 function eteindre(n){
@@ -752,7 +774,7 @@ let neige=false,nf=0,nc=0; // nf : fondu des flocons ; nc : épaisseur de la cou
 // sol : à partir de quelle hauteur de l’image c’est le sol ; toit : jusqu’où chercher des tuiles rouges.
 // Tout nouveau décor extérieur doit être ajouté ici et dessiné avec decor().
 const TENUE={start:{sol:545},end:{sol:545},module:{sol:555},lamp:{},ladder:{},plaque:{},j9:{},gare:{sol:700},
- house_closed:{sol:440,toit:185},taverne:{sol:575,toit:270},taverne_ferme:{sol:575,toit:270},foreground:{},far_night:{loin:true}};
+ house_closed:{sol:440,toit:185},cafe:{sol:260,toit:122},taverne:{sol:575,toit:270},taverne_ferme:{sol:575,toit:270},foreground:{},far_night:{loin:true}};
 const NEIGE={};
 function enneiger(n){
  const i=I[n],o=TENUE[n],W=i.width,H=i.height,[c,cx]=toile(W,H);NEIGE[n]=c;
@@ -803,11 +825,11 @@ function step(d){
  if(!nearDoor())doorOpen=false;
  const use=tap&&nearDoor();tap=false; // porte : bouton Interagir (ou touche E) uniquement
  // Un seul appui : la porte s'ouvre, reste visible un court instant, puis on entre.
- if(entree>0){entree-=d;if(entree<=0){doorOpen=false;inside=true;x=lieu==='taverne'?TSORTIE:230;cam=0;face=1}return}
+ if(entree>0){entree-=d;if(entree<=0){doorOpen=false;inside=true;x=lieu==='taverne'?TSORTIE:lieu==='cafe'?CSORTIE:230;cam=0;face=1}return}
  // LOI DU JEU : après toute porte, la caméra se place directement sur le héros (x), jamais sur la position d’un autre bâtiment.
  if(use){off=0;vx=0;
-  if(inside){inside=false;x=lieu==='taverne'?TDOOR:DOOR;cam=Math.max(0,Math.min(FIN-1280,x-640))}else if(Math.abs(x-TDOOR)<75&&!taverneOuverte())message('La taverne est fermée. Reviens ce soir.');
-  else{lieu=Math.abs(x-TDOOR)<75?'taverne':'maison';doorOpen=lieu==='maison';entree=.35}
+  if(inside){inside=false;x=lieu==='taverne'?TDOOR:lieu==='cafe'?CDOOR:DOOR;cam=Math.max(0,Math.min(FIN-1280,x-640))}else if(Math.abs(x-TDOOR)<75&&!taverneOuverte())message('La taverne est fermée. Reviens ce soir.');
+  else{lieu=Math.abs(x-TDOOR)<75?'taverne':Math.abs(x-CDOOR)<80?'cafe':'maison';doorOpen=lieu==='maison'||lieu==='cafe';entree=.35}
   return}
  // Objets grimpables : position x et hauteur maximale. Ajouter une ligne par objet.
  const C=(inside||enRiquet()?[]:[{x:LADDER,top:340}]).find(o=>Math.abs(x-o.x)<60);
@@ -861,6 +883,7 @@ function loop(now){
  g.clearRect(0,0,1280,720);
  const put=(n,x,y=0)=>{const i=I[n];if(i.complete&&x-cam<1280&&x-cam+i.width>0)decor(n,x-cam,y)};
  if(enTaverne()){g.fillStyle='#1c110a';g.fillRect(0,0,1280,720);if(I.taverne_in.complete)g.drawImage(I.taverne_in,-cam,-98,TW,833)}
+ else if(enCafe()){g.fillStyle='#1c110a';g.fillRect(0,0,1280,720);if(I.cafe_in.complete)g.drawImage(I.cafe_in,-cam,CY_IN,CW,CH_IN)}
  else if(inside){g.fillStyle='#1c110a';g.fillRect(0,0,1280,720);if(I.house_in.complete)decor('house_in',-cam,92,IW,543);
    // Feu animé : les flammes du dessin ondulent par fines bandes, leur hauteur et la lueur vacillent.
    const F=I.fire,u=now/1000,k=IW/1476,h=1+.12*Math.sin(u*11)+.07*Math.sin(u*23),fx=920*k-cam,base=92+332*k;
@@ -873,7 +896,7 @@ function loop(now){
  else{
  if(!nk&&I.far.complete)g.drawImage(I.far,-cam*340/(FIN-1280),0);
  put('start',0);
- for(let j=0;j<10;j++){const m=368+j*1465;put('module',m);put('lamp',m+(j%2?373:780)-42,150)}
+ for(let j=0;j<10;j++){const m=368+j*1465,lx=m+(j%2?373:780)-42;put('module',m);if(lx+42<CAFE.x+60||lx+42>CAFE.x+CAFE.w-30)put('lamp',lx,150)}
  put('end',L-339);
  if(cam>L-1400&&I.module.complete){decor('module',0,0,FIN-339-L,724,L-cam,0,FIN-339-L,724);put('end',FIN-339)}
  if(I.gare.complete&&ST.x-cam<1280)decor('gare',ST.x-cam,ST.y,ST.w,ST.h);
@@ -881,8 +904,12 @@ function loop(now){
  if(T.complete&&TAV.x-cam<1280&&TAV.x+TAV.w>cam){decor(ouverte?'taverne':'taverne_ferme',TAV.x-cam,TAV.y,TAV.w,TAV.h);
   const F=I.smoke;if(F.complete)for(let j=0;j<7;j++){const p=(now/4600+j/7)%1,r=22+46*p;g.save();g.globalAlpha=Math.min(1,p*7)*(1-p*p);g.drawImage(F,TAV.x-cam+150+60*p*p-r/2,62-60*p-r/2,r,r);g.restore()}}
  dessineChien();dessineBus();dessineChauffeur();
+ // Cafeteria de la Paix (juste après la première maison et la plaque Akbou, sans déplacer les éléments existants).
+ if(I.cafe.complete&&CAFE.x-cam<1280&&CAFE.x+CAFE.w>cam){decor('cafe',CAFE.x-cam,CAFE.y,CAFE.w,CAFE.h);
+  if(doorOpen&&lieu==='cafe'){const dx=CAFE.x-cam+435*CAFE_K,dy=CAFE.y+138*CAFE_K,dw=121*CAFE_K,dh=144*CAFE_K;
+   g.save();g.fillStyle='rgba(255,205,120,.45)';g.fillRect(dx,dy,dw,dh);g.restore()}}
  // Maison au début de la mission ; la porte s'ouvre quand le joueur est devant.
- const h=I.house_closed,o=I.house_open,hx=100-cam,near=doorOpen;
+ const h=I.house_closed,o=I.house_open,hx=100-cam,near=doorOpen&&lieu==='maison';
  if(h.complete&&cam<960){decor('house_closed',hx,53,856,547);if(near&&o.complete)g.drawImage(o,330,235,140,210,hx+330*1.15,53+235*1.15,161,241.5)}
  // Fumée de la cheminée : bouffées qui montent, grossissent, dérivent avec le vent et s'effacent.
  const S=I.smoke;if(S.complete&&cam<1250)for(let j=0;j<11;j++){const p=(now/5200+j/11)%1,r=28+74*p,
